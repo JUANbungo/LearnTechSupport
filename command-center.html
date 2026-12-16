@@ -104,6 +104,14 @@
   body.matrix-off #matrix-layer { opacity:0; visibility:hidden; }
   .site-main { position:relative; z-index:10; }
   body > header { background:linear-gradient(180deg, rgba(23,31,19,.97), rgba(16,21,13,.98)); }
+  body > header { transform:translateY(-100%); transition:transform .25s cubic-bezier(0.4,0,0.2,1); }
+  body.top-hover > header, body.top-pinned > header { transform:translateY(0); }
+  #top-edge { position:fixed; top:0; left:0; right:0; height:14px; z-index:999; }
+  #edge-hint-top { position:fixed; top:0; left:50%; transform:translateX(-50%); z-index:997; background:rgba(23,31,19,.92); border:1px solid #3f4f33; border-top:none; border-radius:0 0 8px 8px; padding:2px 12px; font-size:10px; color:#9cb389; letter-spacing:.08em; pointer-events:none; }
+  #edge-hint-left { position:fixed; left:0; top:50%; transform:translateY(-50%); z-index:997; background:rgba(23,31,19,.92); border:1px solid #3f4f33; border-left:none; border-radius:0 8px 8px 0; padding:8px 3px; font-size:9px; color:#9cb389; letter-spacing:.08em; writing-mode:vertical-rl; pointer-events:none; }
+  @media (max-width:1279px) { #edge-hint-left { display:none; } }
+  body { padding-top:24px; }
+  @media (max-width:899px) { body > header { transform:none; } #top-edge, #edge-hint-top { display:none; } body { padding-top:64px; } }
   body > header .pill { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
   #sidebar { background-color:var(--olive-1); background-image:url('./sidebars/sidebar-panel-bg.png'); background-size:248px auto; background-repeat:repeat-y; }
   .avatar-wrap { position:relative; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; flex-shrink:0; }
@@ -145,11 +153,11 @@
 </div>
 
 <!-- ============ 1. EUROPEAN OPERATIONS HEADER & SLA CLOCKS ============ -->
-<header class="sticky top-0 z-40 border-b border-edge bg-panel2/95 backdrop-blur py-3">
-  <div class="w-full max-w-[1440px] mx-auto px-4 md:px-8 flex flex-wrap items-center gap-3 justify-between">
+<header class="fixed top-0 left-0 right-0 z-[998] border-b border-edge bg-panel2/95 backdrop-blur py-2">
+  <div class="w-full max-w-[1440px] mx-auto px-4 md:px-8 flex flex-wrap items-center gap-2 justify-between">
     <div class="flex items-center gap-3">
       <button onclick="toggleSidebar()" class="pill rounded-lg w-9 h-9 flex items-center justify-center" title="Toggle navigation">☰</button>
-      <img id="logo-img" class="w-9 h-9 rounded-lg border border-purple-500/40 glow" alt="Juan Bungo’s Work Cave logo">
+      <img id="logo-img" class="w-7 h-7 rounded-lg border border-purple-500/40 glow" alt="Juan Bungo’s Work Cave logo">
       <div>
         <h1 class="text-sm font-bold tracking-wide">JUAN BUNGO’S WORK CAVE</h1>
         <p class="text-[11px] text-slate-400">L1 &amp; L2 Service Desk Triage &bull; SLA &amp; Client Response Workspace</p>
@@ -158,6 +166,8 @@
     <nav class="flex flex-wrap items-center gap-1.5 text-xs" aria-label="Main navigation">
       <a href="./" class="pill rounded-lg px-3 py-1.5">Home</a>
       <button onclick="toggleContact(true)" class="pill rounded-lg px-3 py-1.5">Contact Us</button>
+      <button onclick="toggleAbout(true)" class="pill rounded-lg px-3 py-1.5">About Project</button>
+      <button id="top-pin" onclick="toggleTopPin()" class="pill rounded-lg px-2 py-1.5" title="Pin header visible">📌</button>
     </nav>
     <div class="flex flex-wrap items-center gap-2 text-xs">
       <div class="pill rounded-lg px-3 py-1.5"><span class="text-slate-400">GMT/BST London</span> <span id="clock-london" class="font-mono text-sky-300">--:--:--</span></div>
@@ -167,6 +177,12 @@
     </div>
   </div>
 </header>
+
+<div id="demo-strip" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[60] card rounded-lg px-4 py-2 text-[11px] flex items-center gap-3" style="max-width:92vw">
+  <span><span class="text-[#e3c987] font-bold">LIVE DEMO MODE</span> • Pre-loaded with a sample Sev 2 VPN ticket. Edit the text or click any preset to test live triage.</span>
+  <button onclick="startBlankTicket()" class="pill rounded px-2 py-1">Clear / Start Blank Ticket</button>
+  <button onclick="dismissDemoStrip()" class="pill rounded px-2 py-1" aria-label="Dismiss">&times;</button>
+</div>
 
 <!-- ============ SIDEBAR NAVIGATION ============ -->
 <div id="sidebar-ov" class="hidden fixed inset-0 bg-black/60 z-30 xl:hidden" onclick="toggleSidebar()"></div>
@@ -242,6 +258,7 @@
 
     <!-- 2. PROBLEM ANALYZER -->
     <div id="sec-analyzer" class="card rounded-xl p-5">
+      <div id="queue-strip" class="flex flex-wrap items-center gap-1.5 text-[11px] mb-3"></div>
       <h2 class="font-bold text-sm mb-3 text-sky-300">1 · CLIENT PROBLEM ANALYZER &amp; TROUBLESHOOTING ENGINE</h2>
       <textarea id="problem-input" rows="4" class="w-full rounded-lg p-3 text-sm" placeholder="Paste the client's raw issue description here, e.g. 'Since this morning I cannot connect to the VPN from my Windows laptop, error 809. I have a board meeting at 14:00 CET.'"></textarea>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
@@ -380,9 +397,32 @@
       </div>
       <div class="flex items-center gap-2 mb-2">
         <span id="itsm-hint" class="text-[11px] text-slate-500"></span>
-        <button onclick="copyWorkNote()" class="ml-auto btn-gold rounded-lg px-3 py-1.5 text-xs"><img src="./icons/icon-clipboard.svg" class="ic"> Copy Work Note</button>
+        <button onclick="generateEscalationPacket()" class="ml-auto btn-blood rounded-lg px-3 py-1.5 text-xs">Generate L1 → L2 Escalation Packet</button>
+        <button onclick="copyWorkNote()" class="btn-gold rounded-lg px-3 py-1.5 text-xs"><img src="./icons/icon-clipboard.svg" class="ic"> Copy Work Note</button>
       </div>
       <textarea id="worknote-output" readonly rows="16" class="w-full rounded-lg p-2 text-xs font-mono"></textarea>
+    </div>
+
+    <!-- MY SAVED FIXES / MACROS VAULT -->
+    <div id="sec-macros" class="card rounded-xl p-5">
+      <h2 class="font-bold text-sm mb-2 text-sky-300">MY SAVED FIXES / MACROS VAULT</h2>
+      <div class="grid grid-cols-1 gap-2 text-sm">
+        <div class="grid grid-cols-2 gap-2">
+          <input id="macro-title" class="rounded-lg p-2" placeholder="Macro title (e.g. Fix VPN 809)">
+          <select id="macro-cat" class="rounded-lg p-2">
+            <option>VPN &amp; Network</option><option>Identity / MFA</option><option>M365</option>
+            <option>Windows</option><option>Endpoint</option><option>Security</option><option>General</option>
+          </select>
+        </div>
+        <textarea id="macro-steps" rows="4" class="rounded-lg p-2 font-mono text-xs" placeholder="Steps / CLI commands..."></textarea>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 mt-2">
+        <button onclick="saveMacro()" class="btn-blood rounded-lg px-3 py-1.5 text-xs">Save Macro</button>
+        <button onclick="exportVault()" class="pill rounded-lg px-3 py-1.5 text-xs">Export JSON</button>
+        <label class="pill rounded-lg px-3 py-1.5 text-xs cursor-pointer">Import JSON<input type="file" accept="application/json" class="hidden" onchange="importVault(this)"></label>
+        <span class="ml-auto text-[10px] text-slate-500">Stored locally — Export JSON to back up</span>
+      </div>
+      <div id="macro-list" class="mt-2 space-y-2 max-h-56 overflow-y-auto"></div>
     </div>
   </section>
   <section id="sec-learn" class="xl:col-span-12 card rounded-xl p-5">
@@ -402,6 +442,7 @@
 
 <footer class="site-main w-full max-w-[1440px] mx-auto px-4 md:px-8 pb-6 text-[11px] text-slate-500 space-y-1">
   <p class="text-[#9cb389] font-semibold">Juan Bungo’s Work Cave • Built by John Albert Datu (Juan Bungo) • L1 &amp; L2 Service Desk Operations</p>
+  <p><span class="text-slate-400">Shortcuts:</span> <b>Ctrl+Enter</b> analyze &amp; solve · <b>Alt+1–7</b> jump to sections · <b>Alt+E</b> copy email · <b>Alt+N</b> new ticket</p>
   <p><img src="./icons/icon-shield-lock.svg" class="ic"> <span class="text-slate-400">Security &amp; privacy:</span> all tickets, notes and drafts stay in your browser's localStorage — nothing is uploaded anywhere. The only outbound connections are the Mistral API (only if you set a key) and the Gmail/Yahoo compose windows you open yourself. All displayed content is HTML-escaped to block script injection, and outbound emails are validated against header injection.</p>
   <p><img src="./icons/icon-shield-lock.svg" class="ic"> <span class="text-slate-400">Safe by design:</span> every command shown is a standard read-only diagnostic or a documented fix — nothing executes automatically, nothing touches the network without your action. Revoke your Mistral API key in the modal when you are done on a shared machine.</p>
 </footer>
@@ -433,6 +474,20 @@
 </aside>
 
 <!-- API MODAL -->
+<div id="about-overlay" class="hidden fixed inset-0 bg-black/60 z-50" onclick="toggleAbout(false)"></div>
+<div id="about-modal" class="hidden fixed z-50 left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[92vw] max-w-lg card rounded-xl p-5 glow max-h-[86vh] overflow-y-auto">
+  <div class="flex items-center gap-2 mb-3">
+    <h2 class="font-bold text-sm text-sky-300">About This Project &amp; Skills</h2>
+    <button onclick="toggleAbout(false)" class="ml-auto pill rounded px-2 py-1 text-xs">&times; Close</button>
+  </div>
+  <div class="space-y-3 text-xs text-slate-300">
+    <p><b class="text-[#e3c987]">Developer &amp; Analyst:</b> John Albert Datu (Juan Bungo) — IT Support &amp; Service Desk Specialist (former MIS &amp; CCTV Operations at Abucay Municipal Hall; 77–92 WPM verified typing speed).</p>
+    <p><b class="text-[#e3c987]">Why I built this:</b> a real-world L1/L2 Service Desk cockpit designed to reduce Mean Time to Resolution (MTTR), prevent SLA breaches, standardise ITSM handoff notes, and deliver clear, polite client communication.</p>
+    <p><b class="text-[#e3c987]">Technical stack &amp; workflows covered:</b> Windows/macOS/Linux CLI triage · Microsoft Intune / SCCM / PDQ Deploy · Entra ID / MFA / VPN diagnostics · SLA management (Sev 1–4) · Jira / ServiceNow / Zendesk / Freshservice work notes.</p>
+    <a href="mailto:takgukim57@yahoo.com" class="btn-blood rounded-lg px-4 py-2 text-sm inline-flex">Contact / Hire Me</a>
+  </div>
+</div>
+
 <div id="api-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
   <div class="card rounded-xl p-5 w-full max-w-md space-y-3">
     <h3 class="font-bold text-sm text-sky-300">Mistral API Configuration</h3>
@@ -1246,6 +1301,7 @@ async function analyzeProblem() {
   renderWorkNote();
   startSlaTimer();
   document.getElementById('ticket-ref').value = state.ticketRef;
+  queueSyncCurrent();
 }
 
 function renderSolution(result) {
@@ -3079,6 +3135,366 @@ function rpNext() {
   document.getElementById('rp-area').innerHTML = html;
 }
 
+
+/* ================= TOP BAR AUTO-HIDE + PIN ================= */
+
+function toggleTopPin() {
+  var on = document.body.classList.toggle('top-pinned');
+  var btn = document.getElementById('top-pin');
+  if (btn) { btn.classList.toggle('on', on); btn.title = on ? 'Header pinned — click to unpin' : 'Pin header visible'; }
+  toast(on ? 'Header pinned visible' : 'Header auto-hide restored');
+}
+(function() {
+  var edge = document.createElement('div');
+  edge.id = 'top-edge';
+  document.body.appendChild(edge);
+  function open() {
+    document.body.classList.add('top-hover');
+    var h = document.getElementById('edge-hint-top');
+    if (h) { h.classList.add('hidden'); }
+    localStorage.setItem('itscc_hint_top', '1');
+  }
+  function close() {
+    if (document.getElementById('contact-modal') && !document.getElementById('contact-modal').classList.contains('hidden')) return;
+    document.body.classList.remove('top-hover');
+  }
+  edge.addEventListener('mouseenter', open);
+  var bar = document.querySelector('body > header');
+  if (bar) {
+    bar.addEventListener('mouseenter', function() { document.body.classList.add('top-hover'); });
+    bar.addEventListener('mouseleave', close);
+  }
+})();
+
+/* ================= ABOUT PROJECT MODAL ================= */
+
+function toggleAbout(open) {
+  document.getElementById('about-modal').classList.toggle('hidden', !open);
+  document.getElementById('about-overlay').classList.toggle('hidden', !open);
+}
+
+/* ================= EDGE HINT PILLS ================= */
+
+(function() {
+  function make(id, text, side) {
+    var el = document.createElement('div');
+    el.id = id;
+    el.textContent = text;
+    document.body.appendChild(el);
+  }
+  if (!localStorage.getItem('itscc_hint_top')) make('edge-hint-top', '\u25BE TOP BAR', 'top');
+  if (!localStorage.getItem('itscc_hint_left')) make('edge-hint-left', '\u2630 SECTIONS', 'left');
+  var sbEdge = document.getElementById('sb-edge');
+  if (sbEdge) sbEdge.addEventListener('mouseenter', function() {
+    var h = document.getElementById('edge-hint-left');
+    if (h) { h.classList.add('hidden'); localStorage.setItem('itscc_hint_left', '1'); }
+  }, { once:true });
+})();
+
+/* ================= MULTI-TICKET QUEUE BAR (UP TO 5) ================= */
+
+function getQueue() {
+  try { return JSON.parse(localStorage.getItem('itscc_queue') || '[]'); } catch (e) { return []; }
+}
+function saveQueue(q) { localStorage.setItem('itscc_queue', JSON.stringify(q.slice(0, 5))); renderQueueStrip(); }
+function queueSnapshot() {
+  return {
+    ref: state.ticketRef,
+    title: (state.problem || document.getElementById('problem-input').value.trim() || '(blank ticket)').slice(0, 42),
+    problem: state.problem || document.getElementById('problem-input').value.trim(),
+    sev: state.sev,
+    platform: state.platform,
+    l1: state.l1, planb: state.planb,
+    escalation: state.escalation, dataToGather: state.dataToGather,
+    estimate: state.estimate, tools: state.tools, usedTools: state.usedTools,
+    slaStart: state.slaStart, slaMins: state.slaMins,
+    emailSubject: state.emailSubject || '', emailBody: state.emailBody || '',
+    mode: state.mode, remoteMacro: state.remoteMacro
+  };
+}
+function queueSyncCurrent() {
+  if (!state.problem && !document.getElementById('problem-input').value.trim()) { renderQueueStrip(); return; }
+  var q = getQueue();
+  var snap = queueSnapshot();
+  var i = q.findIndex(function(x) { return x.ref === snap.ref; });
+  if (i === -1) { if (q.length >= 5) q.shift(); q.push(snap); } else { q[i] = snap; }
+  localStorage.setItem('itscc_queue', JSON.stringify(q));
+  renderQueueStrip();
+}
+function renderQueueStrip() {
+  var strip = document.getElementById('queue-strip');
+  if (!strip) return;
+  var q = getQueue();
+  var html = '<span class="text-[10px] font-bold uppercase tracking-widest text-slate-500 mr-1">Ticket Queue</span>';
+  q.forEach(function(tk) {
+    var rule = SEV_RULES[tk.sev] || SEV_RULES[3];
+    var active = tk.ref === state.ticketRef;
+    html += '<button onclick="queueSwitch(\'' + tk.ref + '\')" class="' + (active ? 'pill on' : 'pill') + ' rounded-lg px-2.5 py-1.5 group" title="' + esc(tk.problem.slice(0, 120)) + '">' +
+      '<span class="font-mono">' + esc(tk.ref) + '</span> <span class="' + rule.cls + ' rounded px-1 font-semibold">' + rule.short + '</span> ' + esc(tk.title) +
+      ' <span onclick="event.stopPropagation();queueClose(\'' + tk.ref + '\')" class="ml-1 text-slate-500 hover:text-rose-300" title="Close ticket">&times;</span></button>';
+  });
+  html += '<button onclick="queueNew()" class="btn-gold rounded-lg px-2.5 py-1.5 font-bold">+ New Ticket</button>';
+  strip.innerHTML = html;
+}
+function applySnapshot(tk) {
+  state.problem = tk.problem; state.sev = tk.sev; state.platform = tk.platform;
+  state.l1 = tk.l1 || []; state.planb = tk.planb || [];
+  state.escalation = tk.escalation || ''; state.dataToGather = tk.dataToGather || '';
+  state.estimate = tk.estimate || 'quick'; state.tools = tk.tools || []; state.usedTools = tk.usedTools || {};
+  state.slaStart = tk.slaStart || null; state.slaMins = tk.slaMins || null; state.soundPlayed = false;
+  state.mode = tk.mode || 'solution'; state.remoteMacro = tk.remoteMacro || '';
+  state.ticketRef = tk.ref;
+  document.getElementById('problem-input').value = tk.problem;
+  document.getElementById('platform-select').value = tk.platform;
+  document.getElementById('sev-select').value = String(tk.sev);
+  document.getElementById('ticket-ref').value = tk.ref;
+  var rule = SEV_RULES[tk.sev];
+  var badge = document.getElementById('sev-badge');
+  badge.textContent = rule.label;
+  badge.className = 'ml-auto text-[11px] rounded px-2 py-1 font-semibold ' + rule.cls;
+  badge.classList.remove('hidden');
+  if (state.l1.length) {
+    renderSolution({ root:'', matched:[], alts:[], engine:'restored from ticket queue' });
+    renderToolkit();
+    document.getElementById('sla-timer-box').classList.remove('hidden');
+    tickSlaTimer();
+  }
+  if (tk.emailSubject || tk.emailBody) {
+    state.emailSubject = tk.emailSubject; state.emailBody = tk.emailBody;
+    document.getElementById('email-subject').value = tk.emailSubject;
+    document.getElementById('email-body').value = tk.emailBody;
+    document.getElementById('email-output').classList.remove('hidden');
+  }
+  renderWorkNote();
+}
+function queueSwitch(ref) {
+  if (ref === state.ticketRef) return;
+  queueSyncCurrent();
+  var q = getQueue();
+  var tk = q.find(function(x) { return x.ref === ref; });
+  if (!tk) return;
+  applySnapshot(tk);
+  renderQueueStrip();
+  toast('Switched to ticket ' + ref);
+  document.getElementById('sec-analyzer').scrollIntoView({ behavior:'smooth' });
+}
+function queueNew() {
+  queueSyncCurrent();
+  document.getElementById('problem-input').value = '';
+  document.getElementById('custom-notes').value = '';
+  state.problem = ''; state.l1 = []; state.planb = []; state.escalation = ''; state.dataToGather = '';
+  state.tools = []; state.usedTools = {}; state.slaStart = null; state.slaMins = null;
+  state.emailSubject = ''; state.emailBody = ''; state.remoteMacro = '';
+  state.ticketRef = autoTicketRef();
+  document.getElementById('ticket-ref').value = state.ticketRef;
+  document.getElementById('sev-select').value = '3';
+  document.getElementById('platform-select').value = 'auto';
+  document.getElementById('solution-card').classList.add('hidden');
+  document.getElementById('email-output').classList.add('hidden');
+  document.getElementById('sla-timer-box').classList.add('hidden');
+  document.getElementById('sev-badge').classList.add('hidden');
+  renderWorkNote();
+  renderQueueStrip();
+  toast('New blank ticket ' + state.ticketRef + ' — paste the client issue (Alt+N)');
+  document.getElementById('problem-input').focus();
+}
+function queueClose(ref) {
+  var q = getQueue().filter(function(x) { return x.ref !== ref; });
+  localStorage.setItem('itscc_queue', JSON.stringify(q));
+  renderQueueStrip();
+  if (ref === state.ticketRef) queueNew();
+  else toast('Ticket ' + ref + ' removed from queue');
+}
+
+/* ================= L1 -> L2 ESCALATION PACKET ================= */
+
+function generateEscalationPacket() {
+  var rule = SEV_RULES[state.sev];
+  var used = state.tools.filter(function(id) { return state.usedTools[id]; }).map(function(id) { return toolById(id).name; });
+  var ref = state.ticketRef || document.getElementById('ticket-ref').value.trim() || autoTicketRef();
+  var problem = state.problem || document.getElementById('problem-input').value.trim() || '(no problem text captured)';
+  var l1 = state.l1.length ? state.l1 : (problem !== '(no problem text captured)' ? offlineAnalyze(problem, state.platform, state.sev).l1 : ['(none recorded — run the analyzer first)']);
+  var s = 'L1 -> L2 ESCALATION PACKET\n';
+  s += '===========================\n\n';
+  s += 'TICKET & SLA STATUS\n';
+  s += '- Ticket ID: ' + ref + '\n';
+  s += '- Severity: ' + rule.short + ' (' + rule.label + ')\n';
+  s += '- SLA: response ' + slaDurationText(rule.responseMins) + ' / updates every ' + slaDurationText(rule.updateMins) + '\n';
+  s += '- Next SLA update due: ' + slaDueStamp() + ' (CET/GMT)\n\n';
+  s += 'SYMPTOM & USER SCOPE\n- ' + problem.slice(0, 400) + '\n- Scope: single user unless stated otherwise; confirm multi-user impact before escalation.\n\n';
+  s += 'L1 TROUBLESHOOTING COMPLETED\n';
+  l1.forEach(function(step, i) { s += (i + 1) + '. ' + step + '\n'; });
+  s += '\nDIAGNOSTIC / CLI FINDINGS\n';
+  s += (used.length ? '- Tools engaged: ' + used.join(', ') + '\n' : '- No diagnostic tools recorded yet.\n');
+  if (state.dataToGather) s += '- Data to attach: ' + state.dataToGather + '\n';
+  s += '- Attach: exact error text, screenshots, relevant logs and a timeline of steps tried WITH results.\n\n';
+  s += 'ESCALATION JUSTIFICATION & REQUESTED L2 ACTION\n';
+  s += '- Justification: ' + (state.escalation || 'L1 fix path exhausted within the ' + rule.short + ' window; fault not resolved client-side.') + '\n';
+  s += '- Requested action: L2 deep diagnostics and fix; keep L1 as the client contact point for updates.\n';
+  s += '- Handoff owner: ' + agentName() + ' — ' + cetGmtStamp() + ' (CET/GMT)\n';
+  var box = document.getElementById('worknote-output');
+  box.value = s;
+  toast('Escalation packet generated — Copy Work Note to copy it');
+}
+
+/* ================= MY SAVED FIXES / MACROS VAULT ================= */
+
+function getMacros() {
+  try { return JSON.parse(localStorage.getItem('itscc_macros') || '[]'); } catch (e) { return []; }
+}
+function saveMacros(m) { localStorage.setItem('itscc_macros', JSON.stringify(m)); renderMacros(); }
+function saveMacro() {
+  var title = document.getElementById('macro-title').value.trim();
+  var cat = document.getElementById('macro-cat').value;
+  var steps = document.getElementById('macro-steps').value.trim();
+  if (!title || !steps) { toast('Give the macro a title and steps/command'); return; }
+  var m = getMacros();
+  m.unshift({ title: title, cat: cat, steps: steps, at: new Date().toISOString() });
+  saveMacros(m);
+  document.getElementById('macro-title').value = '';
+  document.getElementById('macro-steps').value = '';
+  toast('Macro saved to vault');
+}
+function renderMacros() {
+  var box = document.getElementById('macro-list');
+  if (!box) return;
+  var m = getMacros();
+  if (!m.length) { box.innerHTML = '<p class="text-[11px] text-slate-500">No saved macros yet. Save your repeat CLI commands and fix sequences here — they survive refreshes and can be exported as JSON.</p>'; return; }
+  var html = '';
+  m.forEach(function(x, i) {
+    html += '<div class="rounded-lg border border-[#26331e] bg-[#0d1209] p-2.5 text-[11px]">' +
+      '<div class="flex items-center gap-2"><span class="font-bold text-[#e3c987]">' + esc(x.title) + '</span>' +
+      '<span class="pill rounded px-1.5 py-0.5">' + esc(x.cat) + '</span>' +
+      '<span class="ml-auto flex gap-1">' +
+      '<button onclick="useMacro(' + i + ')" class="pill rounded px-2 py-0.5">Insert into ticket</button>' +
+      '<button onclick="copyMacro(' + i + ')" class="pill rounded px-2 py-0.5">Copy</button>' +
+      '<button onclick="delMacro(' + i + ')" class="pill rounded px-2 py-0.5 text-rose-300">&times;</button></span></div>' +
+      '<pre class="cli mt-1 whitespace-pre-wrap text-slate-300">' + esc(x.steps) + '</pre></div>';
+  });
+  box.innerHTML = html;
+}
+function useMacro(i) {
+  var m = getMacros()[i];
+  if (!m) return;
+  var box = document.getElementById('problem-input');
+  box.value = (box.value ? box.value + '\n\n' : '') + '[' + m.title + ']\n' + m.steps;
+  toast('Macro inserted into the Problem Analyzer');
+  document.getElementById('sec-analyzer').scrollIntoView({ behavior:'smooth' });
+}
+function copyMacro(i) {
+  var m = getMacros()[i];
+  if (!m) return;
+  copyToClipboard(m.title + '\n' + m.steps);
+  toast('Macro copied to clipboard');
+}
+function delMacro(i) {
+  var m = getMacros();
+  m.splice(i, 1);
+  saveMacros(m);
+  toast('Macro deleted');
+}
+function exportVault() {
+  var payload = { app: 'Juan Bungo Work Cave', exported: new Date().toISOString(), macros: getMacros(), queue: getQueue() };
+  var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'itscc-vault-' + new Date().toISOString().slice(0, 10) + '.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  toast('Vault exported as JSON');
+}
+function importVault(input) {
+  var file = input.files && input.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function() {
+    try {
+      var data = JSON.parse(reader.result);
+      var merged = false;
+      if (Array.isArray(data.macros)) {
+        var m = getMacros();
+        data.macros.forEach(function(x) {
+          if (!m.some(function(y) { return y.title === x.title && y.steps === x.steps; })) { m.push(x); merged = true; }
+        });
+        saveMacros(m);
+      }
+      if (Array.isArray(data.queue)) {
+        var q = getQueue();
+        data.queue.forEach(function(x) {
+          if (x.ref && !q.some(function(y) { return y.ref === x.ref; })) { q.push(x); merged = true; }
+        });
+        localStorage.setItem('itscc_queue', JSON.stringify(q.slice(0, 5)));
+        renderQueueStrip();
+      }
+      toast(merged ? 'Vault imported — macros/tickets merged' : 'Nothing new to import');
+    } catch (e) { toast('That file is not a valid vault JSON'); }
+  };
+  reader.readAsText(file);
+  input.value = '';
+}
+
+/* ================= LIVE DEMO MODE ================= */
+
+var DEMO_TEXT = 'Remote user getting VPN Error 809 after home router reboot and Windows 11 update - urgent client call in 30 mins';
+function dismissDemoStrip() {
+  document.getElementById('demo-strip').classList.add('hidden');
+  localStorage.setItem('itscc_demo_dismissed', '1');
+}
+function startBlankTicket() {
+  dismissDemoStrip();
+  queueNew();
+  toast('Blank ticket ready — build your own triage');
+}
+function runDemoTicket() {
+  document.getElementById('problem-input').value = DEMO_TEXT;
+  document.getElementById('platform-select').value = 'vpn';
+  document.getElementById('sev-select').value = '2';
+  state.ticketRef = autoTicketRef();
+  document.getElementById('ticket-ref').value = state.ticketRef;
+  analyzeProblem();
+  if (!localStorage.getItem('itscc_demo_dismissed')) document.getElementById('demo-strip').classList.remove('hidden');
+}
+
+/* ================= KEYBOARD SHORTCUTS ================= */
+
+document.addEventListener('keydown', function(e) {
+  var tag = (e.target && e.target.tagName) || '';
+  var typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+    e.preventDefault();
+    analyzeProblem();
+    return;
+  }
+  if (typing || e.ctrlKey || e.metaKey) return;
+  if (e.altKey && e.key >= '1' && e.key <= '7') {
+    e.preventDefault();
+    var links = document.querySelectorAll('.sb-link');
+    var link = links[parseInt(e.key, 10) - 1];
+    if (link) {
+      var sec = document.getElementById(link.getAttribute('data-sec'));
+      if (sec) sec.scrollIntoView({ behavior:'smooth' });
+    }
+    return;
+  }
+  if (e.altKey && (e.key === 'e' || e.key === 'E')) {
+    e.preventDefault();
+    copyToClipboard(document.getElementById('email-body').value || document.getElementById('worknote-output').value || '');
+    toast('Email copied (Alt+E)');
+    return;
+  }
+  if (e.altKey && (e.key === 'n' || e.key === 'N')) {
+    e.preventDefault();
+    queueNew();
+  }
+});
+
+renderQueueStrip();
+renderMacros();
+if (!localStorage.getItem('itscc_visited')) {
+  localStorage.setItem('itscc_visited', '1');
+  runDemoTicket();
+}
 applyAssets();
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   navigator.serviceWorker.register('./sw.js').catch(function () {});
