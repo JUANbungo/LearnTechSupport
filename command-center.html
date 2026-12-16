@@ -247,12 +247,14 @@
         <div>
           <label class="text-[11px] text-slate-400 block mb-1">Platform / Category</label>
           <select id="platform-select" class="w-full rounded-lg p-2 text-sm">
-            <option>Windows</option>
-            <option>macOS</option>
-            <option>VPN/Network</option>
-            <option>Account/MFA</option>
-            <option>Microsoft 365/Email</option>
-            <option>Hardware</option>
+            <option value="auto" selected>Auto-Detect (Smart Triage)</option>
+            <option value="windows">Windows OS &amp; Endpoints</option>
+            <option value="mobile">Mobile (iOS / Android / MDM)</option>
+            <option value="identity">Identity, MFA &amp; Access</option>
+            <option value="vpn">VPN &amp; Network</option>
+            <option value="m365">M365, Outlook &amp; Teams</option>
+            <option value="hardware">Printers &amp; Hardware</option>
+            <option value="security">Security &amp; BitLocker</option>
           </select>
         </div>
       </div>
@@ -279,6 +281,7 @@
         <span id="result-engine" class="text-[11px] text-slate-500 ml-auto"></span>
       </div>
       <div id="result-match" class="text-[11px] text-slate-500 mb-3"></div>
+      <div id="root-cause" class="hidden text-xs text-slate-300 mb-3"></div>
       <h3 class="text-xs font-bold text-emerald-300 mb-1">A) Primary Step-by-Step Solution (L1 Fix)</h3>
       <ol id="l1-steps" class="list-decimal list-inside text-sm space-y-1 text-slate-300 mb-4"></ol>
       <h3 class="text-xs font-bold text-amber-300 mb-1">B) Plan B / Fallback Method ("If Not Working")</h3>
@@ -568,7 +571,8 @@ var TOOLKIT = {
 };
 
 var KB = [
-  { id:'vpn', platform:'VPN/Network', match:['vpn', 'error 809', 'tunnel', 'forticlient', 'globalprotect', 'anyconnect', 'cannot connect remotely', 'remote access failed', 'vpn will not connect', 'remote access', 'work from home', 'cisco', 'ssl vpn', 'timeout'],
+  { id:'vpn', platform:'vpn', root:'VPN client cannot establish a tunnel \u2014 typically blocked by NAT/firewall (error 809), an unreachable gateway, expired credentials or a failed MFA prompt.', match:['vpn', 'error 809', 'tunnel', 'forticlient', 'globalprotect', 'anyconnect', 'cannot connect remotely', 'remote access failed', 'vpn will not connect', 'remote access', 'work from home', 'cisco', 'ssl vpn', 'timeout',
+      '809', '619', '720', '789', 'split tunnel', 'cisco'],
     title:'VPN connection failure', estimate:'quick',
     l1:[
       'Confirm the exact error code and whether the connection fails before or after credentials are entered.',
@@ -587,7 +591,8 @@ var KB = [
     escalation:'Escalate to L2/Network if the VPN gateway itself is unreachable from multiple users or if logs show authentication-server timeouts.',
     dataToGather:'Client version, OS build, exact error code, client log file, tracert to the VPN gateway, time of last successful connection (CET).',
     tools:['ping','tracert','nslookup','powershell','eventviewer','anydesk','teamviewer'] },
-  { id:'mfa', platform:'Account/MFA', match:['mfa', '2fa', 'two factor', '2-step', 'verification code', 'authenticator', 'locked out', 'account lockout', 'otp', 'authenticator app', 'new phone', 'lost my phone', 'code not arriving', 'verification failed', 'approval prompt', 'otp code'],
+  { id:'mfa', platform:'identity', root:'MFA factor mismatch \u2014 the authenticator was re-enrolled or the device replaced, so tokens no longer match the identity-provider registration.', match:['mfa', '2fa', 'two factor', '2-step', 'verification code', 'authenticator', 'locked out', 'account lockout', 'otp', 'authenticator app', 'new phone', 'lost my phone', 'code not arriving', 'verification failed', 'approval prompt', 'otp code',
+      'lockout', 'entra', 'sso', 'token', 'credential', 'login'],
     title:'MFA / 2-Step Verification failure or account lockout', estimate:'quick',
     l1:[
       'Confirm the account status in the directory (disabled, locked, expired password) before touching MFA.',
@@ -604,7 +609,8 @@ var KB = [
     escalation:'Escalate to L2/IAM if re-registration fails, if sign-in logs show suspicious activity, or if the tenant policy blocks temporary access.',
     dataToGather:'Username/UPN, exact error message, time of failures (CET), whether the phone/number changed, admin-console sign-in log excerpt.',
     tools:['gws-admin','ad','intune','servicenow'] },
-  { id:'password', platform:'Account/MFA', match:['password', 'forgot my password', 'reset password', 'expired password', 'cannot login', 'sign in failed', 'forgot password', 'incorrect password', 'account locked', 'login failed', 'wrong password'],
+  { id:'password', platform:'identity', root:'Credential failure \u2014 an expired password, stale cached credentials, or an account lockout from repeated failed attempts.', match:['password', 'forgot my password', 'reset password', 'expired password', 'cannot login', 'sign in failed', 'forgot password', 'incorrect password', 'account locked', 'login failed', 'wrong password',
+      'lockout', 'entra', 'sso', 'token', 'credential', 'login'],
     title:'Password reset / sign-in failure', estimate:'quick',
     l1:[
       'Verify the caller identity per the verification standard before any change.',
@@ -621,7 +627,8 @@ var KB = [
     escalation:'Escalate to L2/IAM if the account repeatedly locks (possible stale credential saved somewhere) or identity sync errors appear.',
     dataToGather:'UPN, verification details, error text, times of failed attempts (CET), devices still using the old password.',
     tools:['ad','gws-admin','servicenow'] },
-  { id:'slow', platform:'Windows', match:['slow', 'running slow', 'lag', 'performance', 'frozen', 'hang', 'not responding', 'crawling', 'very slow', 'takes forever', 'laggy', 'frozen', 'stuck', 'hang', 'running slow'],
+  { id:'slow', platform:'windows', root:'Resource exhaustion or software bloat \u2014 disk/CPU saturation, startup bloat, pending updates or failing drive health.', match:['slow', 'running slow', 'lag', 'performance', 'frozen', 'hang', 'not responding', 'crawling', 'very slow', 'takes forever', 'laggy', 'frozen', 'stuck', 'hang', 'running slow',
+      'frozen', '100 cpu', 'disk', 'boot', 'startup', 'windows update', 'restart'],
     title:'Slow machine / performance degradation', estimate:'extended',
     l1:[
       'Open Task Manager and sort by CPU, memory and disk — identify the top process.',
@@ -639,7 +646,8 @@ var KB = [
     escalation:'Escalate to L2/Endpoint if disk SMART shows warnings, thermals are excessive, or a runaway process cannot be identified.',
     dataToGather:'Top processes screenshot, disk free space, SMART status, relevant Event Viewer entries, uptime.',
     tools:['taskmgr','powershell','sysinternals','eventviewer','crystaldiskinfo','hwmonitor','anydesk','teamviewer'] },
-  { id:'bsod', platform:'Windows', match:['bsod', 'blue screen', 'stop code', 'unexpected reboot', 'kernel power', 'blue screen of death', 'restarts by itself', 'randomly restarts', 'critical process died', 'whea', 'page fault', 'reboot loop', 'shut down unexpectedly'],
+  { id:'bsod', platform:'windows', root:'Faulty driver or failing hardware \u2014 a stop code raised by a device driver, memory fault or disk error.', match:['bsod', 'blue screen', 'stop code', 'unexpected reboot', 'kernel power', 'blue screen of death', 'restarts by itself', 'randomly restarts', 'critical process died', 'whea', 'page fault', 'reboot loop', 'shut down unexpectedly',
+      'crash', 'restart'],
     title:'Blue Screen of Death (BSOD) / unexpected reboot', estimate:'extended',
     l1:[
       'Record the stop code and the affected driver or module shown on screen or in the dump.',
@@ -657,7 +665,8 @@ var KB = [
     escalation:'Escalate to L2/Endpoint for recurring BSODs, dump analysis, or hardware faults — do not keep re-imaging a machine that BSODs.',
     dataToGather:'Stop code, minidump file, recent driver/Windows updates, SMART and RAM test results.',
     tools:['eventviewer','powershell','sysinternals','memtest86','crystaldiskinfo','logscan-cpp','python-log'] },
-  { id:'network', platform:'VPN/Network', match:['no internet', 'wifi', 'wifi', 'network down', 'cannot browse', 'dns', 'limited connectivity', 'ethernet', 'websites will not open', 'internet not working', 'cannot connect to wifi', 'wifi keeps disconnect', 'wifi drops', 'slow internet', 'dns error', 'no network', 'no connection', 'router', 'modem', 'ip address'],
+  { id:'network', platform:'vpn', root:'Local connectivity or name-resolution failure \u2014 WiFi/LAN link down, a DHCP mis-lease (169.254 APIPA) or DNS not resolving.', match:['no internet', 'wifi', 'wifi', 'network down', 'cannot browse', 'dns', 'limited connectivity', 'ethernet', 'websites will not open', 'internet not working', 'cannot connect to wifi', 'wifi keeps disconnect', 'wifi drops', 'slow internet', 'dns error', 'no network', 'no connection', 'router', 'modem', 'ip address',
+      'dhcp', 'ipconfig', 'packet loss', '169.254', 'lan', 'ping', 'slow network'],
     title:'No internet / network connectivity', estimate:'quick',
     l1:[
       'Check the physical/virtual link: is the adapter up, correct Wi-Fi SSID, cable seated?',
@@ -674,7 +683,8 @@ var KB = [
     escalation:'Escalate to L2/Network if a whole site or floor is affected, the gateway is unreachable, or tracert shows an infrastructure hop dropping.',
     dataToGather:'ipconfig /all output, ping/tracert results, whether one user or many, switch/Wi-Fi AP details.',
     tools:['ping','tracert','nslookup','netstat','wireshark','powershell','python-net'] },
-  { id:'printer', platform:'Windows', match:['printer', 'print', 'printing', 'spooler', 'offline printer', 'print queue', 'wont print', 'cannot print', 'not printing', 'print job stuck', 'jam', 'toner'],
+  { id:'printer', platform:'hardware', root:'Print spooler or driver fault \u2014 a stuck queue, offline port or corrupted driver after an update; docks and external monitors follow the same driver path.', match:['printer', 'print', 'printing', 'spooler', 'offline printer', 'print queue', 'wont print', 'cannot print', 'not printing', 'print job stuck', 'jam', 'toner',
+      'scanner', 'paper jam', 'dock', 'docking', 'monitor', 'second screen', 'dual screen', 'usb', 'queue'],
     title:'Printer offline / jobs not printing', estimate:'quick',
     l1:[
       'Check the Print Spooler service: "sc query spooler"; start it if stopped ("net start spooler").',
@@ -691,7 +701,8 @@ var KB = [
     escalation:'Escalate to L2/Print team if the print server itself is down for everyone or a driver keeps crashing the spooler.',
     dataToGather:'Printer name/IP, spooler state, queue screenshot, ping result to the device.',
     tools:['powershell','eventviewer','anydesk','teamviewer'] },
-  { id:'outlook', platform:'Microsoft 365/Email', match:['outlook', 'email not syncing', 'cannot send email', 'mailbox', 'teams', 'exchange', 'disconnected', 'owa', 'email down', 'cannot receive email', 'not sending', 'inbox not updating', 'teams not working', 'teams meeting', 'teams audio', 'mailbox full', 'search not working'],
+  { id:'outlook', platform:'m365', root:'Client-side profile or sync fault \u2014 corrupted OST, broken AutoDiscover or stale cached credentials (working webmail confirms the mailbox itself is healthy).', match:['outlook', 'email not syncing', 'cannot send email', 'mailbox', 'teams', 'exchange', 'disconnected', 'owa', 'email down', 'cannot receive email', 'not sending', 'inbox not updating', 'teams not working', 'teams meeting', 'teams audio', 'mailbox full', 'search not working',
+      'ost', 'pst', 'not syncing', 'autodiscover', 'shared mailbox', 'bounce', 'calendar', 'email'],
     title:'Outlook / Microsoft 365 mail & Teams sync failure', estimate:'quick',
     l1:[
       'Confirm the Outlook status bar: "Trying to connect" / "Disconnected"? Check OWA in a browser to isolate client vs service.',
@@ -708,7 +719,7 @@ var KB = [
     escalation:'Escalate to L2/Messaging if the message trace shows service-side routing failures, tenant-wide impact, or license/attribute sync errors.',
     dataToGather:'Affected mailbox/UPN, exact error text, OST/profile steps tried, message trace or full mail headers.',
     tools:['powershell','eventviewer','gws-gmail','anydesk','teamviewer'] },
-  { id:'crash', platform:'Windows', match:['application crash', 'app crash', 'software crash', 'stops working', 'closes unexpectedly', 'faulting module', 'closes by itself', 'force close', 'stopped working', 'application error', 'when i open'],
+  { id:'crash', platform:'windows', root:'Application-level fault \u2014 corrupted installation, an incompatible add-in or a faulting module after an update.', match:['application crash', 'app crash', 'software crash', 'stops working', 'closes unexpectedly', 'faulting module', 'closes by itself', 'force close', 'stopped working', 'application error', 'when i open'],
     title:'Application crash / software failure', estimate:'extended',
     l1:[
       'Note the exact error text and the faulting module from Event Viewer (Application log, Event ID 1000).',
@@ -725,7 +736,7 @@ var KB = [
     escalation:'Escalate to L2/Applications with the WER report, ProcMon trace and app logs if a clean profile and repair do not resolve it.',
     dataToGather:'App version, Event Viewer 1000/1026 entries, ProcMon trace, crash frequency and trigger.',
     tools:['eventviewer','sysinternals','powershell','anydesk','teamviewer','logscan-cpp','python-log'] },
-  { id:'mac', platform:'macOS', match:['mac', 'macos', 'macbook', 'finder', 'keychain', 'cannot connect on mac', 'imac', 'safari', 'apple'],
+  { id:'mac', platform:'windows', root:'macOS connectivity or keychain/account configuration fault rather than a server-side outage.', match:['mac', 'macos', 'macbook', 'finder', 'keychain', 'cannot connect on mac', 'imac', 'safari', 'apple'],
     title:'macOS connectivity / account issue', estimate:'quick',
     l1:[
       'Confirm the macOS version and whether the issue follows an OS update.',
@@ -742,7 +753,7 @@ var KB = [
     escalation:'Escalate to L2/Endpoint for MDM enrolment failures or persistent profile issues; include a sysdiagnose.',
     dataToGather:'macOS version, ping/DNS results, MDM compliance status, steps already tried.',
     tools:['ping','nslookup','intune','teamviewer','anydesk'] },
-  { id:'gws', platform:'Microsoft 365/Email', match:['gmail', 'google workspace', 'google admin', 'drive sharing', 'google meet', 'google calendar', 'gsuite', 'google drive', 'shared drive', 'calendar not syncing', 'google account'],
+  { id:'gws', platform:'m365', root:'Google Workspace account, sharing-permission or client cache fault rather than a service outage.', match:['gmail', 'google workspace', 'google admin', 'drive sharing', 'google meet', 'google calendar', 'gsuite', 'google drive', 'shared drive', 'calendar not syncing', 'google account'],
     title:'Google Workspace issue (Gmail / Drive / Calendar / Meet)', estimate:'quick',
     l1:[
       'Identify the exact service affected (Gmail, Drive, Calendar, Meet) and whether it is one user or many.',
@@ -759,7 +770,8 @@ var KB = [
     escalation:'Escalate to L2/Workspace Admin for routing rule changes, domain-wide DMARC actions, or admin-console policy faults.',
     dataToGather:'Full Gmail headers, affected user(s), file/folder links, Workspace status page state, times in CET.',
     tools:['gws-admin','gws-gmail','gws-drive','gws-meet','jsm'] },
-  { id:'hw', platform:'Hardware', match:['hardware', 'laptop', 'battery', 'overheating', 'fan noise', 'disk failure', 'clicking noise', 'no display', 'screen flicker', 'ram', 'wont turn on', 'no power', 'fan loud', 'battery not charging', 'no signal', 'keyboard not working', 'mouse not working', 'usb not working', 'hard drive', 'wont start'],
+  { id:'hw', platform:'hardware', root:'Physical component failure \u2014 battery/charger, thermals, storage SMART warnings or loose peripheral connections.', match:['hardware', 'laptop', 'battery', 'overheating', 'fan noise', 'disk failure', 'clicking noise', 'no display', 'screen flicker', 'ram', 'wont turn on', 'no power', 'fan loud', 'battery not charging', 'no signal', 'keyboard not working', 'mouse not working', 'usb not working', 'hard drive', 'wont start',
+      'not charging', 'charger', 'fan', 'keyboard', 'trackpad', 'black screen', 'ssd'],
     title:'Hardware fault (power / thermal / disk / display)', estimate:'extended',
     l1:[
       'Characterise the fault: power-on? POST beeps? display? battery? noise?',
@@ -775,8 +787,104 @@ var KB = [
     ],
     escalation:'Escalate to L2/Hardware for physical repair or RMA — do not open the chassis unless certified.',
     dataToGather:'Model/serial, SMART status, thermal log, exact fault behaviour, warranty status.',
-    tools:['hwmonitor','memtest86','crystaldiskinfo','jsm'] }
+    tools:['hwmonitor','memtest86','crystaldiskinfo','jsm'] },
+  { id:'teams', platform:'m365', root:'Teams client cache or audio-device fault \u2014 stale cache, the wrong default device or a driver conflict after an update.',
+    match:['teams', 'zoom', 'mic', 'microphone', 'camera', 'webcam', 'audio', 'headset', 'speaker', 'screen share', 'call drop', 'no sound', 'video call', 'meeting audio'],
+    title:'Teams / Zoom audio, video & screen-share failure', estimate:'quick',
+    l1:[
+      'Check the correct device is selected in Teams/Zoom settings (microphone, speaker and camera) and that it is not muted at the OS level.',
+      'Quit Teams completely (right-click the tray icon and quit, not just close) and reopen it.',
+      'Test the device in Windows Sound settings (mic level moves when speaking; camera preview works).',
+      'Close other apps holding the camera or audio (browser tabs, Zoom, Skype) and retest.',
+      'Update the audio/camera driver via Device Manager, then retest the call.'
+    ],
+    planb:[
+      'Clear the Teams cache: quit Teams, delete %appdata%\\Microsoft\\Teams (classic) or %localappdata%\\Packages\\MSTeams_8wekyb3d8bbwe (new client), then sign in again.',
+      'Reinstall the desktop client from the software portal.',
+      'Test in the browser client (teams.microsoft.com) to isolate desktop app vs device.',
+      'Collect the client version and a screenshot of Device Manager audio/camera entries for L2.'
+    ],
+    escalation:'Escalate to L2/Endpoint if the device fails system-wide (not just in Teams) or after a cache clear and reinstall do not resolve it.',
+    dataToGather:'Client version, device manager status, Teams/Zoom logs (%appdata%\\Microsoft\\Teams\\logs), test results in browser client.',
+    tools:['taskmgr','powershell','eventviewer','anydesk','teamviewer'] },
+  { id:'mobile', platform:'mobile', root:'Device enrollment or OS-level fault \u2014 MDM sync pending, Company Portal de-enrollment or an OTA update breaking certificate/access.',
+    match:['phone', 'mobile', 'iphone', 'ios', 'android', 'intune', 'company portal', 'mdm', 'latest update', 'ota', 'firmware', 'apn', 'tablet'],
+    title:'Mobile device (iOS/Android) & MDM enrollment issue', estimate:'extended',
+    l1:[
+      'Confirm the device is enrolled: open Company Portal and check the device shows as compliant and synced recently.',
+      'Trigger a manual sync (Company Portal > device > Sync) and check Wi-Fi/cellular data is working.',
+      'Confirm the OS version is within company policy (not a beta or older-than-minimum build).',
+      'Ask the user to check date/time is set to automatic and battery optimisation is not killing the portal app.',
+      'For mail/profile issues: remove and re-add the work account from the device settings, then resync.'
+    ],
+    planb:[
+      'From the MDM console (Intune), check the device record: last check-in, compliance state and pending policy.',
+      'Retire/wipe-then-re-enroll the work profile if the portal shows persistent sync errors.',
+      'Check whether an OTA update coincided with the failure and whether other users on the same build are affected.',
+      'Collect the device model, OS build, Company Portal diagnostics/log export for L2.'
+    ],
+    escalation:'Escalate to L2/Endpoint Management if the device will not check in to MDM for over 24 hours or re-enrollment fails.',
+    dataToGather:'Device model, OS build, Company Portal diagnostics, last MDM check-in time, compliance errors.',
+    tools:['intune','anydesk'] },
+  { id:'software', platform:'windows', root:'Installation or licensing fault \u2014 a failed installer, an expired/unsynced license token, or browser cache/cookie corruption.',
+    match:['install', 'software', 'app', 'license', 'activation', 'office', 'excel', 'word', 'chrome', 'edge', 'cache', 'cookies', '403', '404'],
+    title:'Software install, licensing & browser issue', estimate:'quick',
+    l1:[
+      'Capture the exact error (or 403/404) and confirm whether the app ever worked on this machine.',
+      'Check the license/subscription state in the admin portal for that user (assigned, not expired).',
+      'For install failures: run the installer as administrator, keep disk usage below 90%, and pause antivirus if it is blocking.',
+      'For browser issues: clear cache/cookies for the affected site or test in a private window / another browser.',
+      'For Office/activation: sign out and back into the Office app, then run a Quick Repair from Apps & Features.'
+    ],
+    planb:[
+      'Use the deployment tooling (Intune/SCCM/PDQ Deploy) to redeploy a known-good package silently.',
+      'Run a full Online Repair, or clean-uninstall and reinstall with the vendor removal tool.',
+      'Create a fresh Windows user profile to rule out profile corruption.',
+      'Collect installer logs (%temp% for MSI, Setup.exe logs) and a screenshot for L2.'
+    ],
+    escalation:'Escalate to L2/Endpoint if the package fails deployment on multiple machines or the license backend shows errors.',
+    dataToGather:'Exact error/exit code, installer log, app version, license assignment screenshot, machines affected.',
+    tools:['pdq','sccm','intune','powershell','taskmgr'] },
+  { id:'files', platform:'m365', root:'Sync or permission fault \u2014 OneDrive sync pending, a file locked by another process, or an NTFS/SharePoint permission mismatch.',
+    match:['onedrive', 'sharepoint', 'mapped drive', 'network drive', 'folder', 'access denied', 'permission', 'sync pending', 'file locked', 'shared drive'],
+    title:'File shares, OneDrive & SharePoint access/sync issue', estimate:'quick',
+    l1:[
+      'Identify exactly which path fails (local OneDrive folder, mapped drive or SharePoint URL) and the exact error.',
+      'Check the OneDrive tray status: paused, signed out, or sync-pending? Resume/sign in and let it settle.',
+      'Test access in the browser (SharePoint/OneDrive web) \u2014 if web works, the fault is client-side.',
+      'Confirm with the data owner that the user holds the correct permission level on the folder/site.',
+      'For file-locked errors: have all users close the file, then rename it with a temp suffix and retest.'
+    ],
+    planb:[
+      'Reset OneDrive (onedrive.exe /reset) and let it resync; warn the user about download time.',
+      'Re-map the drive (net use /delete, then re-map with FQDN rather than IP) and check Group Policy preferences.',
+      'From the admin side, re-grant site permissions or check the sharing policy/conditional access.',
+      'Collect the sync error code (OneDrive activity centre), path and permission screenshot for L2.'
+    ],
+    escalation:'Escalate to L2/Collaboration if SharePoint permissions look correct but access still fails, or sync errors persist after a OneDrive reset.',
+    dataToGather:'Exact path/URL, error text or sync code, permission level, OneDrive version, whether web access works.',
+    tools:['gws-drive','powershell','anydesk','teamviewer'] },
+  { id:'security', platform:'security', root:'Security control or encryption-state fault \u2014 BitLocker recovery required, Defender blocking access, or a suspected phishing/malware event needing containment.',
+    match:['bitlocker', 'recovery key', 'encryption', 'phishing', 'suspicious', 'virus', 'malware', 'defender', 'blocked', 'ransomware'],
+    title:'BitLocker, encryption & security incident', estimate:'extended',
+    l1:[
+      'If BitLocker prompts for a recovery key: verify the device belongs to the user, then retrieve the key from the admin portal (Entra/Intune/AD) and read it out \u2014 never email it.',
+      'For suspected phishing: have the user NOT click anything, note the sender/subject, and report it via the report-phishing button.',
+      'Run a Microsoft Defender Quick Scan, then a Full Scan if nothing is found.',
+      'Check Windows Security / Defender protection history for blocked items and quote the threat name.',
+      'If malware is confirmed: disconnect the machine from the network but leave it powered on for forensics.'
+    ],
+    planb:[
+      'Check why BitLocker recovery triggered (BIOS/UEFI change, TPM reset, hardware swap) via dsregcmd /status and the portal device record.',
+      'Run an Offline Scan for persistent malware and check startup items (Autoruns) for suspicious entries.',
+      'For ransomware indicators, do NOT attempt decryption \u2014 isolate, preserve evidence and invoke the incident process.',
+      'Collect Defender detection IDs, dsregcmd /status output and an event timeline for the security team.'
+    ],
+    escalation:'Escalate suspected malware/ransomware to L2/Security immediately regardless of Sev level; escalate BitLocker to L2 if the key cannot be located or recovery repeats.',
+    dataToGather:'Defender detection ID/threat name, dsregcmd /status, screenshot of the prompt, sender details for phishing, isolation status.',
+    tools:['eventviewer','powershell','sysinternals','intune'] }
 ];
+
 
 /* ================= TOOLKIT AUTO-SELECTION ================= */
 
@@ -791,14 +899,15 @@ function recommendToolkit(problemText, platform) {
     if (entry.match.some(function(k) { return t.indexOf(k) !== -1; })) bump(entry.tools, 3);
   });
   var platformMap = {
-    'Windows': ['taskmgr','powershell','eventviewer','sysinternals','anydesk','teamviewer','rdp'],
-    'macOS': ['teamviewer','anydesk','intune'],
-    'VPN/Network': ['ping','tracert','nslookup','netstat','wireshark','anydesk','teamviewer'],
-    'Account/MFA': ['gws-admin','ad','intune'],
-    'Microsoft 365/Email': ['gws-gmail','powershell','eventviewer'],
-    'Hardware': ['hwmonitor','memtest86','crystaldiskinfo']
+    'windows': ['taskmgr','powershell','eventviewer','sysinternals','anydesk','teamviewer','rdp'],
+    'mobile': ['intune','anydesk','teamviewer'],
+    'identity': ['gws-admin','ad','intune'],
+    'vpn': ['ping','tracert','nslookup','netstat','wireshark','anydesk','teamviewer'],
+    'm365': ['gws-gmail','powershell','eventviewer'],
+    'hardware': ['hwmonitor','memtest86','crystaldiskinfo','anydesk'],
+    'security': ['eventviewer','powershell','sysinternals','intune','crystaldiskinfo']
   };
-  bump(platformMap[platform] || [], 2);
+  if (platform !== 'auto') bump(platformMap[platform] || [], 2);
   if (t.indexOf('printer') !== -1) bump(['anydesk','teamviewer','powershell'], 2);
   if (t.indexOf('deploy') !== -1 || t.indexOf('install') !== -1) bump(['pdq','sccm','intune'], 3);
   if (t.indexOf('group') !== -1 || t.indexOf('gpo') !== -1 || t.indexOf('policy') !== -1) bump(['ad','intune'], 2);
@@ -828,7 +937,7 @@ function toolById(id) {
 var state = {
   ticketRef: '',
   problem: '',
-  platform: 'Windows',
+  platform: 'auto',
   sev: 3,
   l1: [],
   planb: [],
@@ -986,16 +1095,23 @@ function normProblemText(s) {
     .replace(/\s+/g, ' ')) + ' ';
 }
 
+var PLATFORM_LABELS = { auto:'Auto-Detect (Smart Triage)', windows:'Windows OS & Endpoints', mobile:'Mobile (iOS / Android / MDM)', identity:'Identity, MFA & Access', vpn:'VPN & Network', m365:'M365, Outlook & Teams', hardware:'Printers & Hardware', security:'Security & BitLocker' };
+
 function offlineAnalyze(problem, platform, sev) {
   var t = normProblemText(problem);
   var scored = [];
   KB.forEach(function(entry) {
     var score = 0, hits = [];
-    entry.match.forEach(function(k) {
+    entry.match.forEach(function(k, kidx) {
       var re = new RegExp('\\b' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b');
-      if (re.test(t)) { var w = k.split(' ').length; score += w >= 2 ? 2 + w : 1; hits.push(k); }
+      if (re.test(t)) {
+        var w = k.split(' ').length;
+        score += w >= 2 ? 2 + w : 1;
+        if (kidx < 3) score += 0.8;
+        hits.push(k);
+      }
     });
-    if (hits.length && platform === entry.platform) score += 0.5;
+    if (hits.length && platform !== 'auto' && platform === entry.platform) score += 0.5;
     if (score > 0) scored.push({ entry: entry, score: score, hits: hits });
   });
   scored.sort(function(a, b) { return b.score - a.score; });
@@ -1003,23 +1119,32 @@ function offlineAnalyze(problem, platform, sev) {
   var matchedList = scored.length ? scored[0].hits.slice(0, 6) : [];
   var alts = scored.slice(1, 4).map(function(x) { return { id: x.entry.id, title: x.entry.title }; });
   if (!best) {
+    var snippet = problem.length > 90 ? problem.slice(0, 90) + '\u2026' : problem;
+    var rule = SEV_RULES[sev];
+    var remote = 'AnyDesk';
+    try { remote = document.getElementById('remote-tool-select').value || 'AnyDesk'; } catch (e) {}
+    var managed = /intune|sccm|pdq/i.test(t);
     best = {
-      title:'General first-line triage (' + platform + ')',
-      estimate:'extended',
+      title:'Smart triage \u2014 ' + (PLATFORM_LABELS[platform] || platform),
+      root:'No specific error signature matched, so a structured L1/L2 triage path was built for "' + snippet + '" at ' + rule.short + '.',
+      estimate: sev <= 2 ? 'extended' : 'quick',
       l1:[
-        'Reproduce the issue once and capture the exact error text or behaviour.',
+        'Reproduce the issue once and capture the exact error text, code or behaviour for "' + snippet + '".',
         'Establish scope: is it one user, one machine, or several? Ask the client to try another device or browser.',
-        'Check recent changes: updates, new software, password change, office move.',
-        'Restart the affected application or machine and re-test.',
-        'Check the platform status page (Microsoft 365 / Google Workspace / internal monitoring).'
+        'Check recent changes: OS or app updates, new software, a password change, or an office/network move.',
+        'Restart the affected application or machine and re-test \u2014 then note whether the fault returns.',
+        'Check the platform status page (Microsoft 365 / Google Workspace / internal monitoring) for a known outage.'
       ],
       planb:[
-        'Collect screenshots and, where possible, the relevant log files around the incident time.',
-        'Offer a remote session so you can observe the failure first-hand.',
+        'Offer a remote session via ' + remote + ' so you can observe the failure first-hand.',
+        'Collect screenshots and the relevant log files around the incident time.',
+        (managed
+          ? 'The issue text mentions deployment tooling \u2014 check the Intune/SCCM/PDQ device record, sync state and redeploy the affected package.'
+          : 'If the machine is managed (Intune/SCCM/PDQ), check device sync/compliance and redeploy the affected application.'),
         'Test with a second user profile or a clean environment to isolate profile vs machine.',
         'Document every step already tried so L2 does not duplicate work.'
       ],
-      escalation:'Escalate to the matching L2 team if no fault is found client-side within the Sev ' + sev + ' SLA.',
+      escalation:'Escalate to the matching L2 queue if no client-side fault is found before the ' + rule.short + ' update window, or if the fault affects multiple users.',
       dataToGather:'Exact error text, screenshots, recent-change list, scope (who/what is affected), logs.',
       tools: recommendToolkit(problem, platform)
     };
@@ -1028,6 +1153,7 @@ function offlineAnalyze(problem, platform, sev) {
   if (sev === 1) estimate = 'extended';
   return {
     title: best.title,
+    root: best.root || '',
     matched: matchedList,
     alts: alts,
     l1: best.l1,
@@ -1049,7 +1175,7 @@ async function mistralAnalyze(problem, platform, sev) {
     headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + key },
     body: JSON.stringify({
       model: model,
-      messages: [ { role:'system', content:sys }, { role:'user', content:'Platform/category: ' + platform + '. Severity: Sev ' + sev + '. Client issue: ' + problem } ],
+      messages: [ { role:'system', content:sys }, { role:'user', content:'Platform/category: ' + (PLATFORM_LABELS[platform] || platform) + '. Severity: Sev ' + sev + '. Client issue: ' + problem } ],
       temperature: 0.2
     })
   });
@@ -1058,6 +1184,7 @@ async function mistralAnalyze(problem, platform, sev) {
   var txt = data.choices[0].message.content.replace(/```json|```/g, '').trim();
   var parsed = JSON.parse(txt);
   parsed.engine = 'mistral (' + model + ')';
+  parsed.root = parsed.root || '';
   parsed.tools = (parsed.tools || []).filter(function(id) { return toolById(id); });
   if (!parsed.tools.length) parsed.tools = recommendToolkit(problem, platform);
   return parsed;
@@ -1112,10 +1239,15 @@ function renderSolution(result) {
   document.getElementById('estimate-badge').className = 'text-[11px] rounded px-2 py-0.5 ' +
     (state.estimate === 'quick' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300');
   var rm = document.getElementById('result-match');
+  var rc = document.getElementById('root-cause');
+  if (rc) {
+    if (result.root) { rc.innerHTML = '<strong>Likely root cause:</strong> ' + esc(result.root); rc.classList.remove('hidden'); }
+    else { rc.innerHTML = ''; rc.classList.add('hidden'); }
+  }
   if (result.matched && result.matched.length) {
     rm.innerHTML = 'Matched: ' + result.matched.map(function(k) { return '<span class="text-[#e3c987]">' + esc(k) + '</span>'; }).join(' \u00b7 ');
   } else {
-    rm.innerHTML = 'No strong keyword match \u2014 general triage shown. Add the exact error text or app name and re-analyze.';
+    rm.innerHTML = 'Smart triage engaged \u2014 a structured L1/L2 guide was built from your issue text. Add the exact error code or app name and re-analyse for a tighter playbook match.';
   }
   if (result.alts && result.alts.length) {
     rm.innerHTML += '<br>Not the right issue? ' + result.alts.map(function(a) {
@@ -1130,7 +1262,7 @@ function forceKB(id) {
   KB.forEach(function(x) { if (x.id === id) e = x; });
   if (!e) return;
   var estimate = e.estimate; if (state.sev === 1) estimate = 'extended';
-  var r = { title: e.title, l1: e.l1, planb: e.planb, escalation: e.escalation, dataToGather: e.dataToGather, estimate: estimate, tools: recommendToolkit(e.match.join(' ') + ' ' + e.title, state.platform), engine: 'offline rule-based engine \u00b7 manually selected', matched: [], alts: [] };
+  var r = { title: e.title, root: e.root || '', l1: e.l1, planb: e.planb, escalation: e.escalation, dataToGather: e.dataToGather, estimate: estimate, tools: recommendToolkit(e.match.join(' ') + ' ' + e.title, state.platform), engine: 'offline rule-based engine \u00b7 manually selected', matched: [], alts: [] };
   state.l1 = r.l1; state.planb = r.planb; state.escalation = r.escalation || '';
   state.dataToGather = r.dataToGather || ''; state.estimate = r.estimate || 'quick';
   state.tools = r.tools; state.usedTools = {};
@@ -1875,10 +2007,10 @@ window.addEventListener('resize', layoutSidebar);
 /* ================= QUICK TICKET PRESETS ================= */
 
 var PRESETS = {
-  vpn809: { sev:2, platform:'VPN/Network', text:'Since this morning I cannot connect to the VPN from my Windows laptop. The client fails with error 809 before asking for credentials. My colleague on the same floor connects fine. I have a client call at 14:00 CET.' },
-  mfa: { sev:3, platform:'Account/MFA', text:'I got a new phone over the weekend and now my 2-step verification codes no longer work. I am locked out of my account and my authenticator app shows nothing for work.' },
-  outlook: { sev:3, platform:'Microsoft 365/Email', text:'Outlook has been stuck on "Trying to connect" since yesterday afternoon. Webmail works fine in the browser. I have already restarted but it hangs at the same place.' },
-  bsod: { sev:2, platform:'Windows', text:'My workstation has blue-screened three times today with a stop code mentioning a driver. It reboots itself and sometimes happens right after login. Nothing was installed recently that I know of.' }
+  vpn809: { sev:2, platform:'vpn', text:'Since this morning I cannot connect to the VPN from my Windows laptop. The client fails with error 809 before asking for credentials. My colleague on the same floor connects fine. I have a client call at 14:00 CET.' },
+  mfa: { sev:3, platform:'identity', text:'I got a new phone over the weekend and now my 2-step verification codes no longer work. I am locked out of my account and my authenticator app shows nothing for work.' },
+  outlook: { sev:3, platform:'m365', text:'Outlook has been stuck on "Trying to connect" since yesterday afternoon. Webmail works fine in the browser. I have already restarted but it hangs at the same place.' },
+  bsod: { sev:2, platform:'windows', text:'My workstation has blue-screened three times today with a stop code mentioning a driver. It reboots itself and sometimes happens right after login. Nothing was installed recently that I know of.' }
 };
 function loadPreset(id) {
   var p = PRESETS[id];
