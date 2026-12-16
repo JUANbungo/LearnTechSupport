@@ -56,16 +56,13 @@
   body.sb-desktop #sidebar { transform:translateX(-100%); }
   body.sb-desktop .site-main, body.sb-desktop > header { margin-left:0; }
   body.sb-desktop.sb-hover-open #sidebar, body.sb-desktop.sb-pinned #sidebar { transform:none; box-shadow:14px 0 40px rgba(0,0,0,.65); }
-  body.sb-desktop.sb-hover-open #sidebar { z-index:999; }
-  body.sb-desktop.sb-pinned .site-main, body.sb-desktop.sb-pinned > header { margin-left:248px; }
+  body.sb-desktop.sb-hover-open #sidebar, body.sb-desktop.sb-pinned #sidebar { z-index:999; }
   #sb-edge { position:fixed; left:0; top:0; bottom:0; width:14px; z-index:999; display:none; }
   #sb-edge::after { content:''; position:absolute; left:7px; top:50%; transform:translateY(-50%); width:3px; height:64px; border-radius:2px; background:linear-gradient(180deg,#cbb06a,#5d6e52); opacity:.75; }
   @media (min-width:1280px) { #sb-edge { display:block; } }
   body.sb-desktop.sb-mini #sidebar { width:64px; }
-  body.sb-desktop.sb-mini .site-main, body.sb-desktop.sb-mini > header { margin-left:64px; }
   body.sb-mini .sb-label, body.sb-mini .sb-sec-title, body.sb-mini .sb-wide { display:none; }
   #sidebar.sb-mobile-open { transform:none; box-shadow:14px 0 40px rgba(0,0,0,.6); }
-  .site-main, body.sb-desktop > header { transition:margin-left .2s ease; }
   #chat-panel { width:360px; height:480px; }
   .chat-msg { border:1px solid var(--olive-3); border-radius:.5rem; padding:.5rem .6rem; white-space:pre-wrap; word-break:break-word; }
   .chat-msg.bot { background:#0d1209; border-color:#3a2b52; }
@@ -94,8 +91,9 @@
   body > header { background:linear-gradient(180deg, rgba(23,31,19,.97), rgba(16,21,13,.98)); }
   body > header .pill { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
   #sidebar { background-color:var(--olive-1); background-image:url('./sidebars/sidebar-panel-bg.png'); background-size:248px auto; background-repeat:repeat-y; }
-  .avatar-wrap { position:relative; display:inline-block; }
-  .hud-ring { position:absolute; inset:-6px; width:calc(100% + 12px); height:calc(100% + 12px); pointer-events:none; z-index:2; }
+  .avatar-wrap { position:relative; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; flex-shrink:0; }
+  .avatar-wrap .agent-img { width:100%; height:100%; object-fit:cover; border-radius:50%; display:block; }
+  .hud-ring { position:absolute; inset:-4px; width:calc(100% + 8px); height:calc(100% + 8px); border-radius:50%; pointer-events:none; z-index:2; }
   .hud-ring-sm { inset:-4px; width:calc(100% + 8px); height:calc(100% + 8px); }
   .ic { width:16px; height:16px; flex:none; }
   button, label.btn-gold { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:38px; transition:all .18s ease; }
@@ -134,8 +132,8 @@
 </div>
 
 <!-- ============ 1. EUROPEAN OPERATIONS HEADER & SLA CLOCKS ============ -->
-<header class="sticky top-0 z-40 border-b border-edge bg-panel2/95 backdrop-blur px-4 py-3">
-  <div class="max-w-7xl mx-auto flex flex-wrap items-center gap-3 justify-between">
+<header class="sticky top-0 z-40 border-b border-edge bg-panel2/95 backdrop-blur py-3">
+  <div class="w-full max-w-[1440px] mx-auto px-4 md:px-8 flex flex-wrap items-center gap-3 justify-between">
     <div class="flex items-center gap-3">
       <button onclick="toggleSidebar()" class="pill rounded-lg w-9 h-9 flex items-center justify-center" title="Toggle navigation">☰</button>
       <img id="logo-img" class="w-9 h-9 rounded-lg border border-purple-500/40 glow" alt="IT Command Center logo">
@@ -187,7 +185,7 @@
 </aside>
 
 <!-- AI / API bar -->
-<div class="max-w-7xl mx-auto px-4 pt-3 flex flex-wrap items-center gap-2 text-xs">
+<div class="w-full max-w-[1440px] mx-auto px-4 md:px-8 pt-3 flex flex-wrap items-center gap-2 text-xs">
   <span class="text-slate-400">Engine:</span>
   <span id="engine-status" class="pill rounded-lg px-3 py-1.5 text-amber-300">Smart Offline Engine (no API key)</span>
   <button onclick="toggleMatrix()" class="pill rounded-lg px-3 py-1.5"><img src="./icons/icon-matrix-rain.svg" class="ic"> Matrix Rain: <span id="matrix-state">ON</span></button>
@@ -195,7 +193,7 @@
   <button onclick="toggleDrawer()" class="btn-gold rounded-lg px-3 py-1.5 ml-auto"><img src="./icons/icon-ticket-queue.svg" class="ic"> Active Tickets &amp; SLA Hold Tracker (<span id="ticket-count">0</span>)</button>
 </div>
 
-<main class="site-main max-w-7xl mx-auto px-4 py-4 grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+<main class="site-main w-full max-w-[1440px] mx-auto px-4 md:px-8 py-4 grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
 
   <!-- ============ AGENT COMMAND HERO ============ -->
   <section id="sec-hero" class="xl:col-span-12 card rounded-xl p-5">
@@ -387,7 +385,7 @@
   </section>
 </main>
 
-<footer class="site-main max-w-7xl mx-auto px-4 pb-6 text-[11px] text-slate-500 space-y-1">
+<footer class="site-main w-full max-w-[1440px] mx-auto px-4 md:px-8 pb-6 text-[11px] text-slate-500 space-y-1">
   <p><img src="./icons/icon-shield-lock.svg" class="ic"> <span class="text-slate-400">Security &amp; privacy:</span> all tickets, notes and drafts stay in your browser's localStorage — nothing is uploaded anywhere. The only outbound connections are the Mistral API (only if you set a key) and the Gmail/Yahoo compose windows you open yourself. All displayed content is HTML-escaped to block script injection, and outbound emails are validated against header injection.</p>
   <p><img src="./icons/icon-shield-lock.svg" class="ic"> <span class="text-slate-400">Safe by design:</span> every command shown is a standard read-only diagnostic or a documented fix — nothing executes automatically, nothing touches the network without your action. Revoke your Mistral API key in the modal when you are done on a shared machine.</p>
 </footer>
@@ -438,7 +436,7 @@
 
 <!-- ============ FLOATING AGENT CHAT WIDGET ============ -->
 <button id="chat-pill" onclick="toggleChat(true)" class="hidden fixed bottom-6 right-6 z-40 rounded-full hover:shadow-[0_0_26px_rgba(168,85,247,0.45)] transition-shadow" style="width:56px;height:56px" title="Chat with Agent Bungo" aria-label="Chat with Agent Bungo">
-  <span class="relative avatar-wrap block w-full h-full">
+  <span class="relative avatar-wrap w-full h-full">
     <img src="./hud/avatar-ring.svg" class="hud-ring" alt="">
     <span class="agent-svg block w-12 h-12 rounded-full overflow-hidden border-2 border-purple-500/50"></span>
     <img class="agent-img hidden w-12 h-12 rounded-full object-cover border-2 border-purple-500/50" alt="">
