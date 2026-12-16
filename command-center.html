@@ -76,6 +76,15 @@
   #chat-panel:not(.hidden) { animation:chatPop .18s ease; }
   @keyframes chatPop { from { opacity:0; transform:translateY(10px) scale(.97); } to { opacity:1; transform:none; } }
   #chat-tip { animation:chatPop .2s ease; }
+  .codeblk { position:relative; background:#0b0f08; border:1px solid #2f3b26; border-radius:8px; padding:8px 10px; margin:6px 0; font-family:ui-monospace,SFMono-Regular,monospace; font-size:11px; line-height:1.55; overflow-x:auto; white-space:pre; color:#cfe0c0; }
+  .code-copy { position:absolute; top:4px; right:4px; background:#1d2717; border:1px solid #3f5233; color:#9cb389; border-radius:5px; font-size:9px; padding:1px 6px; cursor:pointer; }
+  .code-copy:hover { border-color:#cbb06a; color:#e3c987; }
+  .icod { background:#1d2717; border:1px solid #3f5233; border-radius:4px; padding:0 4px; color:#e3c987; font-family:ui-monospace,monospace; font-size:11px; }
+  .chat-msg.bot b { color:#e3c987; }
+  .typing-dots span { display:inline-block; width:5px; height:5px; margin-right:3px; border-radius:50%; background:#9cb389; animation:typingBlink 1.2s infinite; }
+  .typing-dots span:nth-child(2) { animation-delay:.2s; }
+  .typing-dots span:nth-child(3) { animation-delay:.4s; }
+  @keyframes typingBlink { 0%,80%,100% { opacity:.25; } 40% { opacity:1; } }
 
   @keyframes purpleBloodPulse { 0%,100% { filter:drop-shadow(0 2px 6px rgba(168,85,247,0.45)); } 50% { filter:drop-shadow(0 4px 16px rgba(192,132,252,0.95)); } }
   @keyframes agentAura { 0%,100% { box-shadow:0 0 18px rgba(168,85,247,0.28), inset 0 0 16px rgba(154,185,115,0.15); } 50% { box-shadow:0 0 30px rgba(192,132,252,0.55), inset 0 0 24px rgba(168,85,247,0.25); } }
@@ -139,7 +148,7 @@
       <img id="logo-img" class="w-9 h-9 rounded-lg border border-purple-500/40 glow" alt="IT Command Center logo">
       <div>
         <h1 class="text-sm font-bold tracking-wide">IT SUPPORT COMMAND CENTER</h1>
-        <p class="text-[11px] text-slate-400">AI Triage &amp; European Client Responder</p>
+        <p class="text-[11px] text-slate-400">L1 &amp; L2 Service Desk Triage &bull; SLA &amp; Client Response Console</p>
       </div>
     </div>
     <nav class="flex flex-wrap items-center gap-1.5 text-xs" aria-label="Main navigation">
@@ -461,13 +470,29 @@
       <div id="chat-head-name" class="text-xs font-bold text-slate-200">Agent Bungo</div>
       <div id="chat-head-role" class="text-[10px] text-slate-400">Admin</div>
     </div>
-    <button onclick="toggleChat(false)" class="ml-auto pill rounded px-2 py-1 text-xs">✕</button>
+    <button onclick="toggleChatApi()" class="ml-auto pill rounded px-2 py-1 text-xs" title="Mistral API settings">&#9881; API</button>
+    <button onclick="chatClear()" class="pill rounded px-2 py-1 text-xs" title="Clear conversation">Clear</button>
+    <button onclick="toggleChat(false)" class="pill rounded px-2 py-1 text-xs">✕</button>
+  </div>
+  <div id="chat-api-bar" class="hidden px-3 py-2 space-y-1.5" style="border-bottom:1px solid #2f3b26;background:#0d1209">
+    <input id="chat-api-key" type="password" placeholder="Mistral API key (saved in this browser only)" class="w-full rounded p-1.5 text-[11px]">
+    <div class="flex gap-1.5">
+      <select id="chat-api-model" class="rounded p-1 text-[11px] flex-1">
+        <option value="mistral-small-latest">mistral-small-latest</option>
+        <option value="mistral-large-latest">mistral-large-latest</option>
+        <option value="codestral-latest">codestral-latest</option>
+      </select>
+      <button onclick="chatSaveApi()" class="btn-blood rounded px-3 py-1 text-[11px]">Save</button>
+      <button onclick="toggleChatApi()" class="pill rounded px-2 py-1 text-[11px]">Close</button>
+    </div>
+    <p class="text-[10px] text-slate-500">Leave the key empty and save to use the offline L1/L2 engine.</p>
   </div>
   <div id="chat-msgs" class="flex-1 overflow-y-auto p-3 space-y-2 text-xs"></div>
   <div class="px-3 pb-2 flex flex-wrap gap-1.5">
-    <button class="chat-chip" onclick="chatQuick('summarize')">Summarize current ticket</button>
-    <button class="chat-chip" onclick="chatQuick('cli')">Suggest CLI checks</button>
-    <button class="chat-chip" onclick="chatQuick('hold')">Draft SLA hold update</button>
+<button class="chat-chip" onclick="chatQuick('fcr')">L1 FCR Checklist</button>
+    <button class="chat-chip" onclick="chatQuick('cli')">L2 CLI &amp; Logs</button>
+    <button class="chat-chip" onclick="chatQuick('escalate')">Should I Escalate to L2?</button>
+    <button class="chat-chip" onclick="chatQuick('hold')">Draft Client Hold Reply</button>
     <button class="chat-chip" onclick="chatQuick('escalation')">Check escalation rules</button>
   </div>
   <div class="p-3 pt-0 flex gap-2">
@@ -1809,6 +1834,7 @@ function useSvgAvatar() { localStorage.setItem('itscc_agent_avatar_svg', '1'); a
 function restorePortrait() { localStorage.removeItem('itscc_agent_avatar_svg'); applyAvatar(); toast('Default portrait restored'); }
 
 (function() {
+  try { var saved = JSON.parse(localStorage.getItem('itscc_chat_log') || '[]'); if (Array.isArray(saved)) chatLog = saved.slice(-20); } catch (e) {}
   var fab = document.getElementById('chat-pill');
   if (fab) fab.classList.remove('hidden');
   if (!localStorage.getItem('itscc_chat_tip_dismissed')) document.getElementById('chat-tip').classList.remove('hidden');
@@ -1898,28 +1924,80 @@ function toggleChat(open) {
   document.getElementById('chat-panel').classList.toggle('hidden', !open);
   if (open) {
     if (!chatLog.length) {
-      botReply('Hello, I am ' + agentName() + ' — ' + agentRole() + '. I can summarise the active ticket, suggest CLI checks, draft an SLA hold update or check escalation rules. Ask me anything — I work with or without the Mistral API.\n\nTip: analyse a problem first so my answers are tailored to it.');
+      botReply('**L1 & L2 Service Desk — Triage Agent online.** I read your live ticket, severity, SLA clock, remote tool and playbook before answering. Quick routes below, or ask anything — I work with or without the Mistral API.\n\nTip: analyse a problem first so every answer is tailored to it.');
     }
     document.getElementById('chat-input').focus();
   }
 }
 function renderChat() {
   var box = document.getElementById('chat-msgs');
+  var typing = chatTyping ? '<div class="chat-msg bot">Agent Bungo is analyzing<span class="typing-dots" style="margin-left:6px"><span></span><span></span><span></span></span></div>' : '';
   box.innerHTML = chatLog.map(function(m, i) {
     var actions = m.role === 'bot'
-      ? '<div class="flex gap-1.5 mt-1.5"><button onclick="chatToAnalyzer(' + i + ')" class="chat-chip">→ Send to Problem Analyzer</button><button onclick="copyToClipboard(chatLog[' + i + '].text);toast(\'Reply copied\')" class="chat-chip">⧉ Copy Reply</button></div>'
+      ? '<div class="flex flex-wrap gap-1.5 mt-1.5"><button onclick="copyToClipboard(chatLog[' + i + '].text);toast(\'Reply copied\')" class="chat-chip">&#10697; Copy Reply</button><button onclick="chatToAnalyzer(' + i + ')" class="chat-chip">&#8594; Send to Analyzer</button><button onclick="chatToEmail(' + i + ')" class="chat-chip">&#9993; Use in Email</button></div>'
       : '';
-    return '<div class="chat-msg ' + (m.role === 'bot' ? 'bot' : 'user') + '">' + esc(m.text) + actions + '</div>';
-  }).join('');
+    return '<div class="chat-msg ' + (m.role === 'bot' ? 'bot' : 'user') + '">' + (m.role === 'bot' ? mdRender(m.text) : esc(m.text)) + actions + '</div>';
+  }).join('') + typing;
   box.scrollTop = box.scrollHeight;
+}
+
+var chatTyping = false;
+function setTyping(on) { chatTyping = on; renderChat(); }
+function mdRender(text) {
+  var out = esc(text);
+  out = out.replace(/```([\s\S]*?)```/g, function(m, code) {
+    return '<div class="codeblk"><button class="code-copy" onclick="copyCode(this)">&#10697; Copy</button><pre>' + code.replace(/^\n/, '') + '</pre></div>';
+  });
+  out = out.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+  out = out.replace(/`([^`\n]+)`/g, '<code class="icod">$1</code>');
+  out = out.replace(/\n/g, '<br>');
+  return out;
+}
+function copyCode(btn) {
+  var pre = btn.parentElement.querySelector('pre');
+  if (pre) { copyToClipboard(pre.textContent); toast('Command copied'); }
+}
+function saveChat() { try { localStorage.setItem('itscc_chat_log', JSON.stringify(chatLog.slice(-20))); } catch (e) {} }
+function chatClear() {
+  chatLog = []; localStorage.removeItem('itscc_chat_log'); renderChat(); toast('Chat cleared');
+}
+function chatToEmail(i) {
+  document.getElementById('custom-notes').value = chatLog[i].text.replace(/```[\s\S]*?```/g, '[commands]').slice(0, 1200);
+  refreshEmailLive(); toast('Reply added to email notes');
+  document.getElementById('sec-email').scrollIntoView({ behavior:'smooth' });
+}
+function toggleChatApi() {
+  document.getElementById('chat-api-bar').classList.toggle('hidden');
+  document.getElementById('chat-api-key').value = localStorage.getItem('mistral_api_key') || '';
+  document.getElementById('chat-api-model').value = localStorage.getItem('mistral_model') || 'mistral-small-latest';
+}
+function chatSaveApi() {
+  var k = document.getElementById('chat-api-key').value.trim();
+  if (k) localStorage.setItem('mistral_api_key', k); else localStorage.removeItem('mistral_api_key');
+  localStorage.setItem('mistral_model', document.getElementById('chat-api-model').value);
+  toast(k ? 'API key saved — live engine active' : 'Key removed — offline L1/L2 engine active');
 }
 function botReply(text) {
   chatLog.push({ role:'bot', text:text });
-  renderChat();
+  saveChat(); renderChat();
 }
 function ticketContext() {
-  if (!state.problem) return 'No active ticket yet — the user has not run an analysis.';
-  return 'Active ticket ' + (state.ticketRef || '(unsaved)') + ' | ' + SEV_RULES[state.sev].short + ' | Platform: ' + state.platform + ' | Estimate: ' + state.estimate + ' | Issue: ' + state.problem.slice(0, 400) + ' | Next SLA update: ' + slaDueStamp() + ' | Tools selected: ' + (state.tools.join(', ') || 'none');
+  var parts = [];
+  if (!state.problem) {
+    parts.push('No active ticket yet — the user has not run an analysis. Ask for the client issue or suggest a sidebar preset.');
+  } else {
+    parts.push('Ticket ' + (state.ticketRef || '(unsaved)') + ' | ' + SEV_RULES[state.sev].short + ' (' + SEV_RULES[state.sev].label + ') | Platform: ' + state.platform + ' | Estimate: ' + (state.estimate === 'quick' ? 'Quick Fix (5-15 min)' : 'Extended Investigation / L2'));
+    parts.push('Issue: ' + state.problem.slice(0, 500));
+    var slaEl = document.getElementById('sla-countdown');
+    if (slaEl) parts.push('SLA countdown: ' + slaEl.textContent + (state.slaStart ? ' (running)' : ' (timer not started)'));
+    if (state.l1 && state.l1.length) parts.push('Current L1 playbook (first steps): ' + state.l1.slice(0, 3).join(' | '));
+    if (state.planb && state.planb.length) parts.push('Plan B (first steps): ' + state.planb.slice(0, 2).join(' | '));
+  }
+  var rt = document.getElementById('remote-tool-select');
+  if (rt) parts.push('Selected remote tool: ' + rt.options[rt.selectedIndex].text);
+  var used = state.tools.filter(function(id) { return state.usedTools[id]; }).map(function(id) { var t = toolById(id); return t ? t.name : id; });
+  parts.push('Ticked diagnostic tools: ' + (used.join(', ') || 'none'));
+  return parts.join('\n');
 }
 async function chatSend() {
   var input = document.getElementById('chat-input');
@@ -1927,7 +2005,9 @@ async function chatSend() {
   if (!q) return;
   input.value = '';
   chatLog.push({ role:'user', text:q });
-  renderChat();
+  saveChat(); renderChat();
+  setTyping(true);
+  var sys = 'You are ' + agentName() + ', an L1 & L2 Tech Desk Support Lead on a European service desk. You read the live desk context (active ticket, severity, SLA countdown, selected remote tool, ticked diagnostic tools, current playbook) and answer ONLY about it and the question asked — never a different topic, never vague filler. Structure EVERY answer in this exact markdown format with **bold** headers:\n**L1 Quick Triage (First 5 Mins)** — identity/user verification and fast fixes aimed at First Contact Resolution\n**L2 Deep Diagnostic / CLI** — exact PowerShell/CMD commands inside ``` fenced blocks\n**L1 to L2 Escalation Gate** — the precise condition to escalate (server-side fault, firewall/ACL or Conditional Access change, hardware failure, or 75% SLA consumed) plus the evidence/logs to attach so the ticket does not bounce back\n**Client / Ticket Update** — a short ready-to-send client reply or ITSM internal work note\nUse British English (apologise, behaviour, whilst, prioritised). Be tactical and concise.';
   var key = localStorage.getItem('mistral_api_key');
   if (key) {
     try {
@@ -1938,47 +2018,99 @@ async function chatSend() {
         body: JSON.stringify({
           model:model,
           messages:[
-            { role:'system', content:'You are ' + agentName() + ', ' + agentRole() + ' on a tactical IT support command desk. Answer concisely (max ~180 words), tactical and practical, British English. Current desk context: ' + ticketContext() },
+            { role:'system', content: sys + '\n\nLive desk context:\n' + ticketContext() },
             { role:'user', content:q }
           ],
-          temperature:0.4, max_tokens:400
+          temperature:0.3, max_tokens:700
         })
       });
       if (!res.ok) throw new Error('api ' + res.status);
       var data = await res.json();
+      setTyping(false);
       botReply(data.choices[0].message.content.trim() || '(empty reply)');
       return;
-    } catch (e) { botReply('[Mistral unavailable — offline responder engaged]'); }
+    } catch (e) { setTyping(false); botReply('[Mistral unavailable — offline L1/L2 engine engaged]\n\n' + offlineChat(q)); return; }
   }
+  await new Promise(function(r) { setTimeout(r, 350); });
+  setTyping(false);
   botReply(offlineChat(q));
 }
-function chatQuick(kind) { document.getElementById('chat-input').value = kind === 'cli' ? 'suggest CLI checks' : kind === 'hold' ? 'draft an SLA hold update' : kind === 'escalation' ? 'check escalation rules' : 'summarize the current ticket'; chatSend(); }
+function chatQuick(kind) {
+  var input = document.getElementById('chat-input');
+  input.value = kind === 'fcr' ? 'Give me the L1 FCR checklist for the active ticket'
+    : kind === 'cli' ? 'Give me the L2 CLI checks and log commands'
+    : kind === 'escalate' ? 'Should I escalate this to L2? Apply the escalation gate to the active ticket'
+    : 'Draft a client hold reply for the active ticket';
+  chatSend();
+}
 function offlineChat(q) {
   var t = q.toLowerCase();
-  if (t.indexOf('summar') !== -1) {
-    if (!state.problem) return 'No active ticket yet. Paste a client issue into the Problem Analyzer (or use a sidebar preset) and I can summarise it, including severity, SLA due time and selected tools.';
-    var used = state.tools.filter(function(id) { return state.usedTools[id]; }).map(function(id) { return toolById(id).name; });
-    return 'TICKET BRIEF\n' + (state.ticketRef || '(unsaved)') + ' | ' + SEV_RULES[state.sev].short + ' | ' + state.platform + '\nIssue: ' + state.problem.slice(0, 300) + '\nEstimate: ' + (state.estimate === 'quick' ? 'Quick Fix (5–15 min)' : 'Extended Investigation (1+ h / L2)') + '\nNext SLA update due: ' + slaDueStamp() + '\nTools ticked: ' + (used.join(', ') || 'none yet') + '\nL1 steps queued: ' + state.l1.length + ' | Plan B steps: ' + state.planb.length;
-  }
-  if (t.indexOf('cli') !== -1 || t.indexOf('command') !== -1 || t.indexOf('check') !== -1) {
-    var lines = [];
-    state.tools.filter(function(id) { return state.usedTools[id]; }).forEach(function(id) {
-      var tool = toolById(id);
-      if (tool && tool.cmds.length) { lines.push('# ' + tool.name); tool.cmds.forEach(function(c) { lines.push(c); }); }
-    });
-    if (!lines.length) lines.push('No CLI-bearing tools ticked yet. Tick PowerShell, Network or the C++/Python tools in the L2 Toolkit, then ask again — or use the "Copy Diagnostic CLI Commands" button there.');
-    return 'SUGGESTED CLI CHECKS\n' + lines.join('\n') + '\n\nPython fallbacks: python3 -m http.server 8000 (share files), logscan for log triage, itsupport_kit healthcheck.';
-  }
-  if (t.indexOf('hold') !== -1 || t.indexOf('sla') !== -1) {
-    return 'DRAFT SLA HOLD UPDATE\n\nDear Colleague,\n\nI am writing to confirm that your issue remains under active investigation and has not been forgotten. Our next update is due by ' + slaDueStamp() + ', or sooner if the situation changes.\n\nIf anything changes on your side in the meantime — new error messages, successful steps, or a change in impact — please reply and it will be attached to the ticket immediately.\n\nKind regards,\n' + agentName() + '\n' + agentRole();
-  }
-  if (t.indexOf('escalat') !== -1 || t.indexOf('l2') !== -1) {
-    return 'ESCALATION RULES\n' + (state.escalation ? 'For this ticket: ' + state.escalation : 'No specific criteria captured yet — run an analysis first.') + (state.dataToGather ? '\n\nGather before handoff: ' + state.dataToGather : '') + '\n\nGeneral rule: escalate when the Sev SLA is at risk, when the fault affects multiple users, or when the fix requires server-side or vendor access.';
-  }
-  var match = null, best = 0;
-  KB.forEach(function(e) { var sc = 0; e.match.forEach(function(k) { if (t.indexOf(k) !== -1) sc += 2; }); if (sc > best) { best = sc; match = e; } });
-  if (match) return 'KB MATCH: ' + match.title + '\n\nFirst steps:\n' + match.l1.slice(0, 3).map(function(s, i) { return (i + 1) + '. ' + s; }).join('\n') + '\n\nOpen the full playbook via "Analyze & Solve Problem" with this issue pasted in.';
-  return 'I can help with: "summarize current ticket", "suggest CLI checks", "draft SLA hold update", "check escalation rules" — or any IT problem keyword (VPN, MFA, BSOD, Outlook, printer, network, hardware). For deep answers, set a Mistral API key in the ⚙ modal and I will use it automatically.';
+  if (/(escalat|should i escalate|l2 gate|handoff)/.test(t)) return gateAnswer();
+  if (/(fcr|first contact|checklist)/.test(t)) return fcrAnswer();
+  if (/(cli|command|powershell|cmd |logs?|diagnos)/.test(t)) return cliAnswer();
+  if (/(hold|sla|client reply|update the client|work note)/.test(t)) return holdAnswer();
+  if (/(summar|brief|status of|what is the)/.test(t)) return briefAnswer();
+  if (/(vpn|809|619|720|rasdial|tunnel|split-tunnel|mtu|wan)/.test(t)) return vpnAnswer();
+  if (/(dns|wifi|wi-fi|network|internet|ping|tracert|nslookup|netstat|flushdns)/.test(t)) return netAnswer();
+  if (/(mfa|2fa|authenticator|entra|token|conditional access|dsregcmd|locked|klist)/.test(t)) return identityAnswer();
+  if (/(outlook|teams|ost|mailbox|autodiscover|licen[cs]e|365|exchange|owa)/.test(t)) return m365Answer();
+  if (/(bsod|blue screen|slow|freeze|frozen|hang|performance|sfc|dism|minidump|driver|event log|shutdown)/.test(t)) return windowsAnswer();
+  if (/(intune|sccm|pdq|bitlocker|deploy|compliance)/.test(t)) return endpointAnswer();
+  return generalAnswer(q);
+}
+function ctxTail() {
+  return state.problem
+    ? '\n\n**Applied to your ticket:** ' + (state.ticketRef || '(unsaved)') + ' | ' + SEV_RULES[state.sev].short + ' | next update due ' + slaDueStamp() + '.'
+    : '\n\n**Tip:** no active ticket yet — run an analysis (or use a sidebar preset) and every answer becomes tailored to it.';
+}
+function fcrAnswer() {
+  return '**L1 FCR Checklist (First 5 Mins)**\n\n1. Verify the reporter (name against company records) before ANY account action.\n2. Capture the four anchors: WHO is affected, WHAT exactly fails (exact error text), SINCE WHEN, WHAT CHANGED.\n3. Confirm business impact and set the Sev honestly — ' + (state.problem ? SEV_RULES[state.sev].short + ' is live on this ticket.' : 'no ticket analysed yet, so confirm impact wording with the client.') + '\n4. Reproduce once yourself where safe; record negative results too (they eliminate causes).\n5. Attempt the platform fast fix (app/service restart, re-auth, cable/port swap) before deep diagnostics.\n6. Send the first structured update inside the SLA response window — response SLA is met by communication, not resolution.' + ctxTail() + '\n\n**Next step:** ask me for `L2 CLI & Logs` when the fast fixes fail.';
+}
+function cliAnswer() {
+  var toolLines = [];
+  state.tools.filter(function(id) { return state.usedTools[id]; }).forEach(function(id) {
+    var tool = toolById(id);
+    if (tool && tool.cmds.length) { toolLines.push('# ' + tool.name); tool.cmds.forEach(function(c) { toolLines.push(c); }); }
+  });
+  var out = '**L2 Deep Diagnostic / CLI**\n\n```\n# Network path and name resolution\nipconfig /all\nipconfig /flushdns\nnslookup internal-app.corp\nTest-NetConnection vpn.corp.example -Port 443\nrasdial\nroute print\n\n# System health and recent errors\nGet-WinEvent -FilterHashtable @{LogName=\"System\";Level=1,2;StartTime=(Get-Date).AddDays(-1)} -MaxEvents 20\nsfc /scannow\n```\n';
+  if (toolLines.length) out += 'Ticked toolkit commands:\n\n```\n' + toolLines.join('\n') + '\n```\n';
+  else out += 'No tool-specific commands ticked yet — tick tools in the L2 Diagnostic Toolkit for tailored commands, or use its Copy Diagnostic CLI Commands button.\n';
+  return out + '\n**L1 to L2 Escalation Gate:** if the fault persists after this pass, attach these outputs verbatim to the ticket so L2 does not repeat the work.' + ctxTail();
+}
+function gateAnswer() {
+  return '**L1 to L2 Escalation Gate**\n\nEscalate the moment ANY of these is true:\n- The fault is server-side or platform-wide (status page incident, multiple users affected).\n- A firewall/ACL, Conditional Access, or policy change is the suspected cause and you lack change rights.\n- Hardware failure is confirmed (SMART warning, repeated BSOD, thermal events).\n- 75% of the SLA update budget is consumed without a confirmed fix path.\n\n**Attach so the ticket does not bounce back:** exact error text verbatim, reproduction steps, environment (OS/build/network), everything already tried WITH results, and the current ticket timeline.' + ctxTail();
+}
+function holdAnswer() {
+  var used = state.tools.filter(function(id) { return state.usedTools[id]; }).map(function(id) { return toolById(id).name; });
+  return '**Client / Ticket Update — SLA Hold (ready to send)**\n\nDear Colleague,\n\nThank you for your patience whilst we continue to investigate. Your issue remains under active investigation and has not been forgotten. Our next update is due by ' + slaDueStamp() + ', or sooner if the situation changes.\n\nIf anything changes on your side in the meantime — new error messages, successful steps, or a change in impact — please reply and it will be attached to ' + (state.ticketRef || 'the ticket') + ' immediately.\n\nKind regards,\n' + agentName() + '\n' + agentRole() + '\n\n**ITSM internal note:** ' + (state.problem ? 'Ticket ' + (state.ticketRef || '(unsaved)') + ' | ' + SEV_RULES[state.sev].short + ' | L1 steps queued: ' + state.l1.length + ' | tools engaged: ' + (used.join(', ') || 'none yet') : 'no active ticket yet — run an analysis first for a tailored note.') + '\n\nUse `Use in Email` below to drop this straight into the Email Responder notes.';
+}
+function briefAnswer() {
+  if (!state.problem) return '**Ticket Brief**\n\nNo active ticket yet. Paste a client issue into the Problem Analyzer (or use a sidebar preset) and I can summarise severity, SLA due time, playbook and selected tools.';
+  var used = state.tools.filter(function(id) { return state.usedTools[id]; }).map(function(id) { return toolById(id).name; });
+  return '**Ticket Brief**\n\n' + (state.ticketRef || '(unsaved)') + ' | ' + SEV_RULES[state.sev].short + ' (' + SEV_RULES[state.sev].label + ') | ' + state.platform + '\nIssue: ' + state.problem.slice(0, 300) + '\nEstimate: ' + (state.estimate === 'quick' ? 'Quick Fix (5-15 min)' : 'Extended Investigation (1+ h / L2)') + '\nNext SLA update due: ' + slaDueStamp() + '\nTools ticked: ' + (used.join(', ') || 'none yet') + '\nL1 steps queued: ' + state.l1.length + ' | Plan B steps: ' + state.planb.length + '\n\n**L1 to L2 Escalation Gate:** if the next diagnostic pass does not confirm a fix path, escalate before 75% of the SLA is consumed.';
+}
+function vpnAnswer() {
+  return '**L1 Quick Triage (First 5 Mins)**\nConfirm the exact code (809 / 619 / 720) and whether it fails before or after credentials. Check ordinary internet works whilst the VPN fails. Restart the client once; run it as administrator.\n\n**L2 Deep Diagnostic / CLI**\n```\nipconfig /all\nrasdial\nroute print\nTest-NetConnection vpn.corp.example -Port 443\nping vpn-gateway -f -l 1472   # MTU probe: lower by 10 until it passes\nipconfig /flushdns\n```\nError 809 = NAT/firewall blocking ESP — enable IKEv2 fragmentation or open UDP 500/4500. 619/800 = blocked port or wrong server address. 720 = PPP control protocols not configured — check adapter bindings. Split-tunneling conflicts: compare route print routes against corporate subnets.\n\n**L1 to L2 Escalation Gate:** hotspot test also fails (machine-profile fault) or office firewall rule changes are needed — attach route print and the Test-NetConnection result.\n\n**Client / Ticket Update:** \"We have isolated the fault to the network path between your location and the VPN gateway. Could you try a mobile hotspot and tell me the result? That confirms the fix direction immediately.\"' + ctxTail();
+}
+function netAnswer() {
+  return '**L1 Quick Triage (First 5 Mins)**\nLocalise the layer: stack > LAN > internet > DNS. Can the user reach the gateway but not websites? DNS. No gateway reply = cable/port/Wi-Fi. One site only = that service, not the network.\n\n**L2 Deep Diagnostic / CLI**\n```\nping 127.0.0.1\nping <default-gateway>\nping 8.8.8.8\nnslookup google.com\nipconfig /flushdns\nnetstat -ano | findstr ESTABLISHED\ntracert 8.8.8.8\n```\nAPIPA (169.254.x.x) = DHCP failed — check cable/VLAN, then renew: `ipconfig /release && ipconfig /renew`.\n\n**L1 to L2 Escalation Gate:** switch/VLAN/port faults, ISP outages, or internal DNS server issues — attach the traceroute and nslookup outputs.\n\n**Client / Ticket Update:** \"We have traced the fault to a specific network layer and are correcting it. Please keep the cable connected (or stay near the access point) for the next test.\"' + ctxTail();
+}
+function identityAnswer() {
+  return '**L1 Quick Triage (First 5 Mins)**\nVerify identity OUT OF BAND (number in company records) before any reset. New phone with old device available: re-enrol by scanning the QR again, then remove the old entry. Codes rejected: set the phone clock to automatic — TOTP drift breaks codes.\n\n**L2 Deep Diagnostic / CLI**\n```\ndsregcmd /status\nwhoami /upn\nklist purge\nnet user %USERNAME% /domain\n```\nToken / Conditional Access: revoke sessions in Entra ID, review recent CA policy changes, confirm the user is not blocked by location or device-compliance conditions.\n\n**L1 to L2 Escalation Gate:** any hint the lockout was not the user (unexpected MFA prompts, phishing follow-ups) — straight to security as Sev 1, attach the identity-proof details and timestamps.\n\n**Client / Ticket Update:** \"Your multi-factor access has been securely re-registered. Please sign in once on your main device and confirm you receive the approval prompt.\"' + ctxTail();
+}
+function m365Answer() {
+  return '**L1 Quick Triage (First 5 Mins)**\nWebmail works but desktop fails = local profile fault. Start Outlook in safe mode (`outlook.exe /safe`) to rule out a recent add-in. Teams odd behaviour: clear the cache before reinstalling anything.\n\n**L2 Deep Diagnostic / CLI**\n```\n# OST rebuild (close Outlook first)\nMove \"$env:LOCALAPPDATA\\Microsoft\\Outlook\\*.ost\" \"$env:USERPROFILE\\Desktop\\\"\n\n# Teams cache clear (close Teams first)\nRemove-Item \"$env:APPDATA\\Microsoft\\Teams\\*\" -Recurse -Force -ErrorAction SilentlyContinue\n\n# AutoDiscover / profile\ncontrol mlcfg32.cpl\nTest-NetConnection outlook.office365.com -Port 443\n```\nLicence sync issues: reassign the licence in the M365/Entra portal and force a check-in; mailbox permissions and transport rules are Exchange-side — L2.\n\n**L1 to L2 Escalation Gate:** mailbox-side faults (send-as, delegation, transport rules) or licence backend errors — attach the affected UPN and the connectivity test output.\n\n**Client / Ticket Update:** \"We have reset your local mail cache. Please reopen Outlook and confirm the inbox syncs; if any folder is still behind, tell me which one.\"' + ctxTail();
+}
+function windowsAnswer() {
+  return '**L1 Quick Triage (First 5 Mins)**\nScope first: one user or several? Note the exact stop code for any BSOD and whether it started relative to updates or new hardware. Capture the fault once before any reboot wipes the evidence.\n\n**L2 Deep Diagnostic / CLI**\n```\nsfc /scannow\nDISM /Online /Cleanup-Image /RestoreHealth\nGet-WinEvent -FilterHashtable @{LogName=\"System\";Id=41,6008;StartTime=(Get-Date).AddDays(-7)} -MaxEvents 10\nGet-WinEvent -FilterHashtable @{LogName=\"Application\";ProviderName=\"Application Error\"} -MaxEvents 10\nwmic diskdrive get model,status\n```\nMinidumps live in `C:\\Windows\\Minidump` — attach the newest .dmp to the ticket. MEMORY_MANAGEMENT = test RAM (MemTest86) before software changes; a driver-named stop code = roll that driver back.\n\n**L1 to L2 Escalation Gate:** recurring BSOD with dumps, SMART warnings, or thermal events — attach the dumps and event query output; do NOT keep re-imaging a machine that BSODs.\n\n**Client / Ticket Update:** \"We have run system repair checks and captured the crash logs for engineering review. Please keep the machine powered on and report any further crash times.\"' + ctxTail();
+}
+function endpointAnswer() {
+  return '**L1 Quick Triage (First 5 Mins)**\nCheck device compliance state and last check-in first — most \"policy not applied\" cases are a stale sync, not a broken policy.\n\n**L2 Deep Diagnostic / CLI**\n```\n# Intune sync trigger (portal: device > Sync) or:\nGet-IntuneManagedDevice | Where-Object DeviceName -eq \"<device>\"\n# SCCM client actions\ncontrol smscfgrc   # Actions tab > run Machine Policy Retrieval & Evaluation\n# BitLocker\nmanage-bde -status C:\nmanage-bde -protectors -get C:\n```\nPDQ Deploy: re-run the deployment silently and capture the exact exit code (1603 = fatal MSI, 3010 = reboot required).\n\n**L1 to L2 Escalation Gate:** BitLocker key-escrow failures, compliance-policy conflicts, or deployment exit codes 1603/0x87 — attach the exit code, deployment log, and the device check-in timeline.\n\n**Client / Ticket Update:** \"We have triggered a management sync on your device. Please keep it connected for 15 minutes; the change should apply on the next policy check.\"' + ctxTail();
+}
+function generalAnswer(q) {
+  return '**L1 Quick Triage (First 5 Mins)**\n' + (state.problem
+    ? 'Reading your active ticket: \"' + state.problem.slice(0, 160) + '\"\n1. Reproduce once and capture the exact error text verbatim.\n2. Scope it: one user, one machine, or several?\n3. Check recent changes (updates, moves, password rotation).\n4. Restart the affected app/service and re-test before deeper work.'
+    : 'No active ticket analysed yet — paste the client issue into the Problem Analyzer (or use a sidebar preset) and I will tailor everything to it.\nMeanwhile: capture the exact error text, the scope, and recent changes.') + '\n\n**L2 Deep Diagnostic / CLI**\n```\nipconfig /all\nGet-WinEvent -FilterHashtable @{LogName=\"System\";Level=1,2;StartTime=(Get-Date).AddDays(-1)} -MaxEvents 20\nsfc /scannow\n```\n\n**L1 to L2 Escalation Gate:** escalate if the fault is platform-wide, permission-gated, or 75% of the SLA is consumed without a confirmed fix path — attach errors, steps tried, and results.\n\n**Client / Ticket Update:** \"Thank you for the details. We are actively investigating and will confirm the next step by ' + slaDueStamp() + ', or sooner if anything changes.\"' + ctxTail();
 }
 function chatToAnalyzer(i) {
   var text = chatLog[i] ? chatLog[i].text : '';
