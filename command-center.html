@@ -64,8 +64,14 @@
   #sidebar { width:248px; transform:translateX(-100%); transition:transform .2s ease, width .2s ease; background:var(--olive-1); }
   #sidebar::after { content:''; position:absolute; top:0; right:0; bottom:0; width:12px; pointer-events:none;
     background-image:var(--wire-v); background-repeat:repeat-y; background-size:22px 160px; background-position:top center; }
-  body.sb-desktop #sidebar { transform:none; }
-  body.sb-desktop .site-main, body.sb-desktop > header { margin-left:248px; }
+  body.sb-desktop #sidebar { transform:translateX(-100%); }
+  body.sb-desktop .site-main, body.sb-desktop > header { margin-left:0; }
+  body.sb-desktop.sb-hover-open #sidebar, body.sb-desktop.sb-pinned #sidebar { transform:none; box-shadow:14px 0 40px rgba(0,0,0,.65); }
+  body.sb-desktop.sb-hover-open #sidebar { z-index:50; }
+  body.sb-desktop.sb-pinned .site-main, body.sb-desktop.sb-pinned > header { margin-left:248px; }
+  #sb-edge { position:fixed; left:0; top:0; bottom:0; width:18px; z-index:45; display:none; }
+  #sb-edge::after { content:''; position:absolute; left:7px; top:50%; transform:translateY(-50%); width:3px; height:64px; border-radius:2px; background:linear-gradient(180deg,#cbb06a,#5d6e52); opacity:.75; }
+  @media (min-width:1280px) { #sb-edge { display:block; } }
   body.sb-desktop.sb-mini #sidebar { width:64px; }
   body.sb-desktop.sb-mini .site-main, body.sb-desktop.sb-mini > header { margin-left:64px; }
   body.sb-mini .sb-label, body.sb-mini .sb-sec-title, body.sb-mini .sb-wide { display:none; }
@@ -150,6 +156,12 @@
         <p class="text-[11px] text-slate-400">AI Triage &amp; European Client Responder</p>
       </div>
     </div>
+    <nav class="flex flex-wrap items-center gap-1.5 text-xs" aria-label="Main navigation">
+      <a href="#sec-hero" class="pill rounded-lg px-2.5 py-1.5">Home</a>
+      <a href="#sec-analyzer" class="pill rounded-lg px-2.5 py-1.5">Analyzer</a>
+      <a href="#sec-learn" class="pill rounded-lg px-2.5 py-1.5">Learn</a>
+      <a href="#" onclick="contactUs(event);return false;" title="Click: send email &middot; Shift+Click: change address" class="pill rounded-lg px-2.5 py-1.5">Contact Us</a>
+    </nav>
     <div class="flex flex-wrap items-center gap-2 text-xs">
       <div class="pill rounded-lg px-3 py-1.5"><span class="text-slate-400">GMT/BST London</span> <span id="clock-london" class="font-mono text-sky-300">--:--:--</span></div>
       <div class="pill rounded-lg px-3 py-1.5"><span class="text-slate-400">CET/CEST Berlin/Paris</span> <span id="clock-cet" class="font-mono text-sky-300">--:--:--</span></div>
@@ -989,9 +1001,9 @@ function offlineAnalyze(problem, platform, sev) {
     var score = 0, hits = [];
     entry.match.forEach(function(k) {
       var re = new RegExp('\\b' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b');
-      if (re.test(t)) { var w = k.split(' ').length; score += w >= 2 ? 1.5 + w : 1; hits.push(k); }
+      if (re.test(t)) { var w = k.split(' ').length; score += w >= 2 ? 2 + w : 1; hits.push(k); }
     });
-    if (platform === entry.platform) score += 1;
+    if (hits.length && platform === entry.platform) score += 0.5;
     if (score > 0) scored.push({ entry: entry, score: score, hits: hits });
   });
   scored.sort(function(a, b) { return b.score - a.score; });
@@ -1039,7 +1051,7 @@ function offlineAnalyze(problem, platform, sev) {
 async function mistralAnalyze(problem, platform, sev) {
   var key = localStorage.getItem('mistral_api_key');
   var model = localStorage.getItem('mistral_model') || 'mistral-small-latest';
-  var sys = 'You are a senior European enterprise IT support L1/L2 engineer. Reply ONLY with minified JSON: {"title":str,"l1":[str steps],"planb":[str fallbacks],"escalation":str,"dataToGather":str,"estimate":"quick"|"extended","tools":[tool ids]}. Tool ids allowed: gws-admin,gws-gmail,gws-drive,gws-meet,rdp,teamviewer,anydesk,splashtop,servicenow,jsm,freshservice,zendesk,eventviewer,taskmgr,powershell,sysinternals,wireshark,ping,tracert,nslookup,netstat,hwmonitor,memtest86,crystaldiskinfo,ad,intune,sccm,pdq. Use British English (apologise, behaviour, whilst, prioritised).';
+  var sys = 'You are a senior European enterprise IT support L1/L2 engineer. Reply ONLY with minified JSON: {"title":str,"l1":[str steps],"planb":[str fallbacks],"escalation":str,"dataToGather":str,"estimate":"quick"|"extended","tools":[tool ids]}. Tool ids allowed: gws-admin,gws-gmail,gws-drive,gws-meet,rdp,teamviewer,anydesk,splashtop,servicenow,jsm,freshservice,zendesk,eventviewer,taskmgr,powershell,sysinternals,wireshark,ping,tracert,nslookup,netstat,hwmonitor,memtest86,crystaldiskinfo,ad,intune,sccm,pdq. Stay strictly on the described client issue — never answer a different question. Use British English (apologise, behaviour, whilst, prioritised).';
   var res = await fetch('https://api.mistral.ai/v1/chat/completions', {
     method:'POST',
     headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + key },
@@ -1825,18 +1837,46 @@ function layoutSidebar() {
     document.getElementById('sidebar').classList.remove('sb-mobile-open');
     document.getElementById('sidebar-ov').classList.add('hidden');
   } else {
-    b.classList.remove('sb-desktop', 'sb-mini');
+    b.classList.remove('sb-desktop', 'sb-mini', 'sb-hover-open', 'sb-pinned');
   }
 }
 function toggleSidebar() {
   var b = document.body;
   if (isDesktop()) {
-    b.classList.toggle('sb-mini');
+    b.classList.toggle('sb-pinned');
+    b.classList.remove('sb-hover-open');
   } else {
     var open = document.getElementById('sidebar').classList.toggle('sb-mobile-open');
     document.getElementById('sidebar-ov').classList.toggle('hidden', !open);
   }
 }
+(function() {
+  var edge = document.createElement('div');
+  edge.id = 'sb-edge';
+  document.body.appendChild(edge);
+  function openHover() { if (isDesktop() && !document.body.classList.contains('sb-pinned')) document.body.classList.add('sb-hover-open'); }
+  function closeHover() { document.body.classList.remove('sb-hover-open'); }
+  edge.addEventListener('mouseenter', openHover);
+  edge.addEventListener('mouseleave', closeHover);
+  var sb = document.getElementById('sidebar');
+  sb.addEventListener('mouseenter', openHover);
+  sb.addEventListener('mouseleave', closeHover);
+})();
+
+var CONTACT_KEY = 'itscc_contact_email';
+function contactUs(ev) {
+  if (ev && ev.shiftKey) localStorage.removeItem(CONTACT_KEY);
+  var em = localStorage.getItem(CONTACT_KEY);
+  if (!em) {
+    em = prompt('Support email address for the Contact Us link (saved in this browser):', '');
+    if (!em) return;
+    localStorage.setItem(CONTACT_KEY, em.trim());
+  }
+  var name = localStorage.getItem('itscc_agent_name') || '';
+  var body = (state.problem ? 'Active ticket: ' + (state.ticketRef || '-') + '\nIssue: ' + state.problem.slice(0, 400) + '\n\n' : '') + 'Kind regards,\n' + name;
+  window.location.href = 'mailto:' + em + '?subject=' + encodeURIComponent('[' + (state.ticketRef || 'New enquiry') + '] IT Support Enquiry') + '&body=' + encodeURIComponent(body);
+}
+
 var SPY_SECTIONS = ['sec-hero','sec-analyzer','solution-card','toolkit-card','sec-email','sec-itsm','sec-learn'];
 function spyScroll() {
   var current = SPY_SECTIONS[0];
