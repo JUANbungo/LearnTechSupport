@@ -1,0 +1,1057 @@
+[
+  {
+    "id": "NET-001",
+    "title": "No internet connection (single workstation)",
+    "category": "Network",
+    "level": "L1",
+    "est_minutes": 10,
+    "symptoms": [
+      "Cannot open websites",
+      "Shared drives unreachable",
+      "Other users are not affected"
+    ],
+    "quick_checks": [
+      "ipconfig /all",
+      "ping 8.8.8.8",
+      "ping 192.168.1.1"
+    ],
+    "root_causes": [
+      "DHCP lease lost (APIPA address 169.254.x.x)",
+      "Wrong static IP configuration",
+      "Cable or wall port fault"
+    ],
+    "resolution": [
+      {
+        "step": "Check the IP configuration",
+        "commands": [
+          "ipconfig /all"
+        ],
+        "expected": "A valid 192.168.1.x address, or 169.254.x.x which means no DHCP lease"
+      },
+      {
+        "step": "Request a fresh DHCP lease",
+        "commands": [
+          "ipconfig /release",
+          "ipconfig /renew"
+        ],
+        "expected": "New address in the 192.168.1.x range with a gateway"
+      },
+      {
+        "step": "Verify connectivity and name resolution",
+        "commands": [
+          "ping 8.8.8.8",
+          "nslookup www.google.com"
+        ],
+        "expected": "Replies received and the name resolves"
+      },
+      {
+        "step": "If still failing, swap the network cable or wall port",
+        "commands": [],
+        "expected": "Link light comes back on"
+      }
+    ],
+    "verification": "User can open websites and reach shared drives.",
+    "client_explanation": "Your computer temporarily lost its address on our network, like a phone losing its number. I re-registered it on the network and everything is connected again.",
+    "escalate_if": [
+      "renew fails repeatedly",
+      "several users on the same floor are affected"
+    ]
+  },
+  {
+    "id": "NET-002",
+    "title": "Websites will not open but internet works (DNS failure)",
+    "category": "Network",
+    "level": "L1",
+    "est_minutes": 10,
+    "symptoms": [
+      "Browser cannot open pages by name",
+      "Apps like Teams still connect",
+      "Pinging an IP address works"
+    ],
+    "quick_checks": [
+      "ping 8.8.8.8",
+      "ping www.google.com",
+      "nslookup www.google.com"
+    ],
+    "root_causes": [
+      "Wrong or dead DNS server configured",
+      "Corrupted DNS cache",
+      "DNS Client service stopped"
+    ],
+    "resolution": [
+      {
+        "step": "Confirm the split between connectivity and name resolution",
+        "commands": [
+          "ping 8.8.8.8",
+          "ping www.google.com"
+        ],
+        "expected": "IP ping works, name ping fails, which points to DNS"
+      },
+      {
+        "step": "Clear the DNS cache",
+        "commands": [
+          "ipconfig /flushdns"
+        ],
+        "expected": "Cache flushed successfully"
+      },
+      {
+        "step": "Fix the DNS server setting",
+        "commands": [
+          "netsh interface ip set dns Ethernet dhcp"
+        ],
+        "expected": "DNS points to the router or corporate DNS"
+      },
+      {
+        "step": "Confirm the DNS Client service is running",
+        "commands": [
+          "sc query dnscache",
+          "net start dnscache"
+        ],
+        "expected": "STATE: 4 RUNNING"
+      }
+    ],
+    "verification": "nslookup resolves names and websites open.",
+    "client_explanation": "Your computer knew the address of the internet but had lost its phone book, so it could not look up website names. I restored the phone book it uses and browsing works again.",
+    "escalate_if": [
+      "the corporate DNS server itself is unreachable for multiple users"
+    ]
+  },
+  {
+    "id": "NET-003",
+    "title": "Wrong static IP configuration",
+    "category": "Network",
+    "level": "L1",
+    "est_minutes": 10,
+    "symptoms": [
+      "No connectivity at all",
+      "Started after manual IP changes",
+      "IP in a different subnet than colleagues"
+    ],
+    "quick_checks": [
+      "ipconfig /all",
+      "ping 192.168.1.1"
+    ],
+    "root_causes": [
+      "Static IP in the wrong subnet",
+      "Wrong gateway or mask",
+      "Stale configuration from another site"
+    ],
+    "resolution": [
+      {
+        "step": "Compare the configured subnet with a working colleague",
+        "commands": [
+          "ipconfig /all"
+        ],
+        "expected": "Working PCs are in 192.168.1.x"
+      },
+      {
+        "step": "Switch the adapter back to DHCP",
+        "commands": [
+          "netsh interface ip set address Ethernet dhcp"
+        ],
+        "expected": "Valid address in the office subnet"
+      },
+      {
+        "step": "Or set a correct static address",
+        "commands": [
+          "netsh interface ip set address Ethernet static 192.168.1.60 255.255.255.0 192.168.1.1"
+        ],
+        "expected": "Gateway ping succeeds"
+      }
+    ],
+    "verification": "Gateway and internet both reachable.",
+    "client_explanation": "Your computer was given an address from a different street than the office network, so it could not find anything. I gave it the correct address for this office.",
+    "escalate_if": [
+      "the network team requires a specific static reservation"
+    ]
+  },
+  {
+    "id": "NET-004",
+    "title": "Wi-Fi connected but no internet",
+    "category": "Network",
+    "level": "L1",
+    "est_minutes": 10,
+    "symptoms": [
+      "Wi-Fi shows connected",
+      "No internet access icon",
+      "Works on other devices or phones"
+    ],
+    "quick_checks": [
+      "ipconfig /all",
+      "ping 8.8.8.8",
+      "netsh wlan show interfaces"
+    ],
+    "root_causes": [
+      "Captive portal not completed",
+      "Wrong DNS on the Wi-Fi profile",
+      "Wireless adapter power saving"
+    ],
+    "resolution": [
+      {
+        "step": "Confirm the adapter has a valid address",
+        "commands": [
+          "ipconfig /all"
+        ],
+        "expected": "No 169.254.x.x address"
+      },
+      {
+        "step": "Forget and rejoin the wireless network, complete any sign-in portal",
+        "commands": [],
+        "expected": "Portal page opens and accepts sign-in"
+      },
+      {
+        "step": "Disable power saving on the wireless adapter",
+        "commands": [],
+        "expected": "Adapter stays connected during idle"
+      }
+    ],
+    "verification": "Browsing works for at least five minutes without drops.",
+    "client_explanation": "Your laptop was holding on to the Wi-Fi signal but not fully signed in to the network. I reconnected it properly, so the internet works again.",
+    "escalate_if": [
+      "the access point itself is down for the area"
+    ]
+  },
+  {
+    "id": "PRN-001",
+    "title": "Printer shows Offline and jobs do not print",
+    "category": "Printing",
+    "level": "L1",
+    "est_minutes": 15,
+    "symptoms": [
+      "Printer shows Offline",
+      "Documents stay in queue",
+      "Other users can print fine"
+    ],
+    "quick_checks": [
+      "sc query spooler",
+      "printer list",
+      "ping printserver01.corp.local"
+    ],
+    "root_causes": [
+      "Print Spooler service stopped",
+      "Use Printer Offline flag enabled",
+      "Stuck jobs blocking the queue"
+    ],
+    "resolution": [
+      {
+        "step": "Check the Print Spooler service",
+        "commands": [
+          "sc query spooler"
+        ],
+        "expected": "STATE: 4 RUNNING"
+      },
+      {
+        "step": "Start the spooler if stopped",
+        "commands": [
+          "net start spooler"
+        ],
+        "expected": "Service started successfully"
+      },
+      {
+        "step": "Bring the printer back online and clear stuck jobs",
+        "commands": [
+          "printer online Office LaserJet 2F",
+          "printer clearqueue Office LaserJet 2F"
+        ],
+        "expected": "Printer Online, queue empty"
+      }
+    ],
+    "verification": "Send a test page and confirm it prints.",
+    "client_explanation": "The print manager on your computer had paused, so your documents were waiting in line instead of going to the printer. I restarted the manager and cleared the waiting list, so printing works again.",
+    "escalate_if": [
+      "the print server itself is down for everyone"
+    ]
+  },
+  {
+    "id": "PRN-002",
+    "title": "Print jobs stuck in the queue",
+    "category": "Printing",
+    "level": "L1",
+    "est_minutes": 10,
+    "symptoms": [
+      "Jobs show Error or stay Pending",
+      "New jobs queue behind old ones",
+      "Printer status looks Online"
+    ],
+    "quick_checks": [
+      "printer list",
+      "sc query spooler"
+    ],
+    "root_causes": [
+      "Corrupted job in the queue",
+      "Spooler hung",
+      "Driver mismatch"
+    ],
+    "resolution": [
+      {
+        "step": "Stop the spooler",
+        "commands": [
+          "net stop spooler"
+        ],
+        "expected": "Service stopped successfully"
+      },
+      {
+        "step": "Clear the queue",
+        "commands": [
+          "printer clearqueue Office LaserJet 2F"
+        ],
+        "expected": "Queue count is 0"
+      },
+      {
+        "step": "Start the spooler again and send a test page",
+        "commands": [
+          "net start spooler"
+        ],
+        "expected": "Test page prints"
+      }
+    ],
+    "verification": "Test page and a real document both print.",
+    "client_explanation": "One broken document was blocking the line of documents waiting to print. I removed the stuck one and the queue is moving again.",
+    "escalate_if": [
+      "queue corruption repeats daily for the same printer"
+    ]
+  },
+  {
+    "id": "ACC-001",
+    "title": "User account locked out",
+    "category": "Accounts",
+    "level": "L1",
+    "est_minutes": 10,
+    "symptoms": [
+      "Cannot sign in",
+      "Message says account is locked",
+      "Happens repeatedly even after unlock"
+    ],
+    "quick_checks": [
+      "whoami",
+      "Ask the user where they recently changed a password"
+    ],
+    "root_causes": [
+      "Old password saved on a phone or another device",
+      "Cached credentials on a mapped drive",
+      "Multiple failed sign-in attempts"
+    ],
+    "resolution": [
+      {
+        "step": "Unlock the account in Active Directory Users and Computers",
+        "commands": [],
+        "expected": "Account no longer locked"
+      },
+      {
+        "step": "Find every device still using the old password: phones, tablets, mapped drives, saved credentials",
+        "commands": [],
+        "expected": "All saved passwords updated or cleared"
+      },
+      {
+        "step": "Clear Windows saved credentials",
+        "commands": [
+          "rundll32.exe keymgr.dll,KRShowKeyMgr"
+        ],
+        "expected": "Credential list cleared of stale entries"
+      }
+    ],
+    "verification": "User signs in successfully and no re-lock within 24 hours.",
+    "client_explanation": "Your account was temporarily locked as a security protection, usually because a device was still trying an old password. I unlocked it and we updated the saved password on your devices so it will not lock again.",
+    "escalate_if": [
+      "lockouts continue after all devices are checked",
+      "suspected unauthorized access"
+    ]
+  },
+  {
+    "id": "ACC-002",
+    "title": "Password reset",
+    "category": "Accounts",
+    "level": "L1",
+    "est_minutes": 5,
+    "symptoms": [
+      "Forgot password",
+      "Password expired",
+      "Repeated sign-in failures"
+    ],
+    "quick_checks": [
+      "Verify identity with company policy (manager confirmation or video call)"
+    ],
+    "root_causes": [
+      "Expired password",
+      "Typo or wrong keyboard layout",
+      "Caps Lock engaged"
+    ],
+    "resolution": [
+      {
+        "step": "Verify the requester identity per the security policy",
+        "commands": [],
+        "expected": "Identity confirmed"
+      },
+      {
+        "step": "Reset the password in Active Directory and tick User must change at next logon",
+        "commands": [],
+        "expected": "Reset applied"
+      },
+      {
+        "step": "Guide the user to sign in and set a new password",
+        "commands": [],
+        "expected": "New password accepted"
+      }
+    ],
+    "verification": "User confirms successful sign-in.",
+    "client_explanation": "I set a fresh temporary password for you, which you will change to your own on first sign-in. Your files and settings are untouched.",
+    "escalate_if": [
+      "identity cannot be verified",
+      "the account is for a privileged administrator"
+    ]
+  },
+  {
+    "id": "ACC-003",
+    "title": "MFA device lost or replaced",
+    "category": "Accounts",
+    "level": "L1",
+    "est_minutes": 15,
+    "symptoms": [
+      "Cannot approve sign-in requests",
+      "New phone without authenticator",
+      "Locked out by MFA"
+    ],
+    "quick_checks": [
+      "Verify identity with company policy",
+      "Check for active sign-in alerts on the account"
+    ],
+    "root_causes": [
+      "New phone without migrated authenticator",
+      "Lost hardware token",
+      "Changed phone number"
+    ],
+    "resolution": [
+      {
+        "step": "Verify identity per policy",
+        "commands": [],
+        "expected": "Identity confirmed"
+      },
+      {
+        "step": "Remove the old MFA method in the identity portal",
+        "commands": [],
+        "expected": "Old method deleted"
+      },
+      {
+        "step": "Guide the user to re-enroll the authenticator app on the new device",
+        "commands": [],
+        "expected": "Test approval succeeds"
+      }
+    ],
+    "verification": "Test sign-in approved from the new device.",
+    "client_explanation": "I removed the link to your old phone and connected your new one. You will now confirm sign-ins on the new device; your account is just as protected as before.",
+    "escalate_if": [
+      "any sign of unauthorized sign-ins during the gap"
+    ]
+  },
+  {
+    "id": "MAL-001",
+    "title": "Suspected phishing email",
+    "category": "Security",
+    "level": "L1",
+    "est_minutes": 15,
+    "symptoms": [
+      "Unexpected email asking for credentials or payment",
+      "Link looks similar but not identical",
+      "Urgent or threatening tone"
+    ],
+    "quick_checks": [
+      "Ask the user NOT to click anything further",
+      "Check the sender address character by character"
+    ],
+    "root_causes": [
+      "External phishing campaign",
+      "Spoofed internal sender",
+      "Compromised partner mailbox"
+    ],
+    "resolution": [
+      {
+        "step": "Have the user report the email with the Report Phishing button; do not forward it",
+        "commands": [],
+        "expected": "Email reported"
+      },
+      {
+        "step": "Block the sender or domain at the mail gateway",
+        "commands": [],
+        "expected": "Sender blocked tenant-wide"
+      },
+      {
+        "step": "Search the tenant for other recipients and delete the message",
+        "commands": [],
+        "expected": "All copies removed"
+      },
+      {
+        "step": "If credentials were entered, reset the password immediately and revoke sessions",
+        "commands": [],
+        "expected": "Password reset and sessions revoked"
+      }
+    ],
+    "verification": "No other recipients hold the message and the user confirms nothing was entered, or access was secured.",
+    "client_explanation": "The email you received was fake and designed to steal login details. You did exactly the right thing by reporting it. I removed it from every mailbox and blocked the sender so nobody else receives it.",
+    "escalate_if": [
+      "credentials were entered",
+      "the same campaign hit many users"
+    ]
+  },
+  {
+    "id": "MAL-002",
+    "title": "Suspected malware or unwanted pop-ups",
+    "category": "Security",
+    "level": "L2",
+    "est_minutes": 30,
+    "symptoms": [
+      "Pop-ups or fake alerts",
+      "Browser redirects",
+      "Unknown programs and high CPU"
+    ],
+    "quick_checks": [
+      "tasklist",
+      "Check installed programs from the last 7 days"
+    ],
+    "root_causes": [
+      "Adware bundled with free software",
+      "Fake installer",
+      "Browser extension"
+    ],
+    "resolution": [
+      {
+        "step": "Disconnect the machine from the network if infection is suspected",
+        "commands": [],
+        "expected": "Machine isolated"
+      },
+      {
+        "step": "Identify the offending process",
+        "commands": [
+          "tasklist"
+        ],
+        "expected": "Unfamiliar process with high CPU spotted"
+      },
+      {
+        "step": "Terminate the process and uninstall the unwanted program",
+        "commands": [
+          "taskkill /F /IM pdfsimplify_helper.exe"
+        ],
+        "expected": "Process gone, program uninstalled"
+      },
+      {
+        "step": "Run a full antivirus scan and reset the browser",
+        "commands": [],
+        "expected": "Scan clean, homepage and search engine restored"
+      }
+    ],
+    "verification": "No pop-ups after a reboot and antivirus reports clean.",
+    "client_explanation": "Some unwanted software sneaked in with a free download. I removed it and cleaned the browser, and I scanned the computer to confirm nothing else was left behind.",
+    "escalate_if": [
+      "antivirus finds active threats",
+      "data encryption or ransom messages appear - escalate to security immediately"
+    ]
+  },
+  {
+    "id": "OS-001",
+    "title": "Computer is very slow",
+    "category": "Windows",
+    "level": "L1",
+    "est_minutes": 15,
+    "symptoms": [
+      "Programs take long to open",
+      "Fan loud",
+      "Everything lags"
+    ],
+    "quick_checks": [
+      "tasklist",
+      "Check free disk space",
+      "Check for recent software installs"
+    ],
+    "root_causes": [
+      "Runaway background process",
+      "Low disk space",
+      "Too many startup programs"
+    ],
+    "resolution": [
+      {
+        "step": "Find what consumes the CPU and memory",
+        "commands": [
+          "tasklist"
+        ],
+        "expected": "Identify the heavy process"
+      },
+      {
+        "step": "End the runaway process",
+        "commands": [
+          "taskkill /F /IM pdfsimplify_helper.exe"
+        ],
+        "expected": "CPU returns to normal"
+      },
+      {
+        "step": "Free disk space and trim startup programs",
+        "commands": [],
+        "expected": "At least 15% disk free, minimal startup list"
+      }
+    ],
+    "verification": "Programs open normally and CPU is below 20% at idle.",
+    "client_explanation": "Something in the background was using almost all of the computer's muscle. I stopped it and tidied the startup list, so your laptop feels fast again.",
+    "escalate_if": [
+      "slowness returns daily",
+      "hardware is below the minimum specification for the role"
+    ]
+  },
+  {
+    "id": "OS-002",
+    "title": "Windows updates failing or stuck",
+    "category": "Windows",
+    "level": "L1",
+    "est_minutes": 25,
+    "symptoms": [
+      "Update stuck at a percentage",
+      "Error codes on update",
+      "Update fails on every retry"
+    ],
+    "quick_checks": [
+      "sc query wuauserv",
+      "Check free disk space",
+      "Note the exact error code"
+    ],
+    "root_causes": [
+      "Corrupted update cache",
+      "Component store corruption",
+      "Third-party antivirus blocking"
+    ],
+    "resolution": [
+      {
+        "step": "Stop the update services",
+        "commands": [
+          "net stop wuauserv",
+          "net stop bits"
+        ],
+        "expected": "Both services stopped"
+      },
+      {
+        "step": "Clear the update cache",
+        "commands": [],
+        "expected": "SoftwareDistribution folder emptied"
+      },
+      {
+        "step": "Repair the component store and system files",
+        "commands": [
+          "DISM /Online /Cleanup-Image /RestoreHealth",
+          "sfc /scannow"
+        ],
+        "expected": "Repair completed successfully"
+      },
+      {
+        "step": "Restart the services and retry updates",
+        "commands": [
+          "net start bits",
+          "net start wuauserv"
+        ],
+        "expected": "Update installs"
+      }
+    ],
+    "verification": "Update history shows the update installed successfully.",
+    "client_explanation": "Windows had saved part of an update in a damaged form, so every retry failed at the same spot. I cleared the damaged files, repaired the system and the update went through.",
+    "escalate_if": [
+      "DISM and SFC both fail to repair",
+      "the error persists after a clean boot"
+    ]
+  },
+  {
+    "id": "OS-003",
+    "title": "Application keeps crashing",
+    "category": "Windows",
+    "level": "L2",
+    "est_minutes": 25,
+    "symptoms": [
+      "App closes with an error",
+      "Crash on launch or on a specific action",
+      "Started after an update or install"
+    ],
+    "quick_checks": [
+      "Note the exact error text and event time",
+      "Check Event Viewer Application log",
+      "Ask what changed recently"
+    ],
+    "root_causes": [
+      "Corrupted application data or profile",
+      "Incompatible plugin or add-in",
+      "Damaged installation"
+    ],
+    "resolution": [
+      {
+        "step": "Reproduce the crash and note the time",
+        "commands": [],
+        "expected": "Exact timestamp captured"
+      },
+      {
+        "step": "Check the Application event log for the faulting module",
+        "commands": [],
+        "expected": "Faulting module identified"
+      },
+      {
+        "step": "Test with add-ins disabled or a clean user profile",
+        "commands": [],
+        "expected": "Crash stops, cause isolated"
+      },
+      {
+        "step": "Repair or reinstall the application",
+        "commands": [],
+        "expected": "Installation repaired"
+      }
+    ],
+    "verification": "The previously crashing action completes normally three times in a row.",
+    "client_explanation": "One damaged file inside the program was making it close suddenly. I repaired the program and confirmed the exact action that used to crash it now works every time.",
+    "escalate_if": [
+      "the vendor confirms a product bug",
+      "crashes span several different applications"
+    ]
+  },
+  {
+    "id": "OS-004",
+    "title": "Blue screen or startup loop",
+    "category": "Windows",
+    "level": "L2",
+    "est_minutes": 30,
+    "symptoms": [
+      "Blue screen with stop code",
+      "Restarts repeatedly",
+      "Fails to reach the desktop"
+    ],
+    "quick_checks": [
+      "Photograph the stop code",
+      "Ask what changed: hardware, updates, drivers"
+    ],
+    "root_causes": [
+      "Faulty driver",
+      "Failing RAM or disk",
+      "Broken Windows installation"
+    ],
+    "resolution": [
+      {
+        "step": "Boot into Safe Mode or Recovery",
+        "commands": [],
+        "expected": "Desktop reachable in Safe Mode"
+      },
+      {
+        "step": "Uninstall the most recent driver or update",
+        "commands": [],
+        "expected": "Recent change rolled back"
+      },
+      {
+        "step": "Repair system files",
+        "commands": [
+          "sfc /scannow",
+          "DISM /Online /Cleanup-Image /RestoreHealth"
+        ],
+        "expected": "Repairs complete"
+      },
+      {
+        "step": "Run hardware diagnostics on RAM and disk",
+        "commands": [],
+        "expected": "Hardware passes or is replaced"
+      }
+    ],
+    "verification": "Three clean reboots into the normal desktop.",
+    "client_explanation": "Your computer was hitting a serious error and protecting itself by restarting. I removed the recent change that caused it and repaired the system; if it returns we will test the hardware next.",
+    "escalate_if": [
+      "hardware diagnostics fail",
+      "stop code points to storage with user data at risk"
+    ]
+  },
+  {
+    "id": "EML-001",
+    "title": "Outlook cannot connect or shows Disconnected",
+    "category": "Email",
+    "level": "L1",
+    "est_minutes": 10,
+    "symptoms": [
+      "Outlook shows Disconnected or Trying to connect",
+      "New mail stops arriving",
+      "Webmail works"
+    ],
+    "quick_checks": [
+      "Check webmail first",
+      "ping mail server",
+      "Check Work Offline mode"
+    ],
+    "root_causes": [
+      "Outlook in Work Offline mode",
+      "Stale credentials after a password change",
+      "Corrupted Outlook profile"
+    ],
+    "resolution": [
+      {
+        "step": "Turn off Work Offline mode",
+        "commands": [],
+        "expected": "Status changes to Connected"
+      },
+      {
+        "step": "Clear old credentials and re-authenticate",
+        "commands": [],
+        "expected": "Credential prompt accepted"
+      },
+      {
+        "step": "Recreate the Outlook profile if needed",
+        "commands": [],
+        "expected": "New profile connects"
+      }
+    ],
+    "verification": "Send a test message both ways.",
+    "client_explanation": "Your mail program had slipped into a mode where it stopped checking the mail server. I reconnected it and tested that messages send and arrive both ways.",
+    "escalate_if": [
+      "the mail server itself is unreachable for everyone"
+    ]
+  },
+  {
+    "id": "EML-002",
+    "title": "Mailbox full or quota warnings",
+    "category": "Email",
+    "level": "L1",
+    "est_minutes": 15,
+    "symptoms": [
+      "Cannot send mail",
+      "Quota exceeded message",
+      "Mailbox near limit warning"
+    ],
+    "quick_checks": [
+      "Check mailbox size by folder",
+      "Find the largest attachments"
+    ],
+    "root_causes": [
+      "Huge Sent folder or Deleted Items",
+      "Large attachments kept in place",
+      "Shared mailbox items accumulating"
+    ],
+    "resolution": [
+      {
+        "step": "Empty Deleted Items and Junk",
+        "commands": [],
+        "expected": "Immediate space recovered"
+      },
+      {
+        "step": "Sort by size and archive large attachments",
+        "commands": [],
+        "expected": "Mailbox under the warning threshold"
+      },
+      {
+        "step": "Enable online archive if licensed",
+        "commands": [],
+        "expected": "Archive policy applied"
+      }
+    ],
+    "verification": "Test message sends and the quota warning is gone.",
+    "client_explanation": "Your mailbox storage was full, mostly from large attachments. I cleared the recycled items and moved older large messages to an archive you can still search, so mail flows again.",
+    "escalate_if": [
+      "quota increase is business-justified and approved"
+    ]
+  },
+  {
+    "id": "VPN-001",
+    "title": "VPN fails to connect",
+    "category": "Network",
+    "level": "L2",
+    "est_minutes": 20,
+    "symptoms": [
+      "VPN client hangs on connecting",
+      "Authentication fails",
+      "Connects then drops"
+    ],
+    "quick_checks": [
+      "Check home internet works without VPN",
+      "Verify the user account is not locked",
+      "Check the VPN gateway status page"
+    ],
+    "root_causes": [
+      "Expired credentials or MFA issue",
+      "Outdated VPN client",
+      "ISP or firewall blocking the VPN port"
+    ],
+    "resolution": [
+      {
+        "step": "Confirm the account works and MFA is reachable",
+        "commands": [],
+        "expected": "Webmail sign-in works with MFA"
+      },
+      {
+        "step": "Update the VPN client to the current version",
+        "commands": [],
+        "expected": "Client up to date"
+      },
+      {
+        "step": "Retry on a different network, for example phone hotspot",
+        "commands": [],
+        "expected": "If it works on hotspot, the home router or ISP is blocking"
+      },
+      {
+        "step": "Reinstall the VPN adapter or client profile",
+        "commands": [],
+        "expected": "Profile recreated"
+      }
+    ],
+    "verification": "VPN connects and internal resources open.",
+    "client_explanation": "The secure tunnel that connects your home computer to the office was being blocked or was out of date. I updated and rebuilt it, and tested that office resources open through it.",
+    "escalate_if": [
+      "the VPN gateway is rejecting everyone",
+      "suspected ISP-level blocking for a whole region"
+    ]
+  },
+  {
+    "id": "SHR-001",
+    "title": "Access denied on a shared folder",
+    "category": "File Services",
+    "level": "L2",
+    "est_minutes": 20,
+    "symptoms": [
+      "Cannot open a share",
+      "Access denied message",
+      "Colleagues in the same team can open it"
+    ],
+    "quick_checks": [
+      "whoami",
+      "Confirm the exact share path",
+      "Check group membership"
+    ],
+    "root_causes": [
+      "User missing from the security group",
+      "Permission inheritance broken",
+      "Mapped with stale credentials"
+    ],
+    "resolution": [
+      {
+        "step": "Confirm which groups the user belongs to",
+        "commands": [
+          "whoami /groups"
+        ],
+        "expected": "Required group listed or missing"
+      },
+      {
+        "step": "Add the user to the correct security group",
+        "commands": [],
+        "expected": "Membership applied"
+      },
+      {
+        "step": "Have the user sign out and back in, then remap the drive",
+        "commands": [],
+        "expected": "Share opens"
+      },
+      {
+        "step": "Fix inheritance on the folder if group membership was already correct",
+        "commands": [],
+        "expected": "Permissions propagate"
+      }
+    ],
+    "verification": "User opens the share and reads or writes as required.",
+    "client_explanation": "The folder had a guest list of who may enter, and your name was not on it yet. I added you through the right team group, so now the folder opens for you like for your colleagues.",
+    "escalate_if": [
+      "the folder holds sensitive data requiring data-owner approval",
+      "permission design itself is broken"
+    ]
+  },
+  {
+    "id": "ENT-001",
+    "title": "File server share unavailable for multiple users",
+    "category": "Enterprise",
+    "level": "L2",
+    "est_minutes": 30,
+    "symptoms": [
+      "Multiple users cannot open shares at once",
+      "Errors mention network path not found",
+      "Started after server maintenance or an outage"
+    ],
+    "quick_checks": [
+      "ping fileserver01.corp.local",
+      "Check server status and services",
+      "Check with a second user to confirm scope"
+    ],
+    "root_causes": [
+      "Server service stopped or server down",
+      "DNS pointing to the wrong host",
+      "Storage volume full or offline"
+    ],
+    "resolution": [
+      {
+        "step": "Confirm the scope: one user, one floor or everyone",
+        "commands": [],
+        "expected": "Scope identified"
+      },
+      {
+        "step": "Check the server and its file services",
+        "commands": [
+          "ping fileserver01.corp.local"
+        ],
+        "expected": "Server responds"
+      },
+      {
+        "step": "Verify DNS points to the right address",
+        "commands": [
+          "nslookup fileserver01.corp.local"
+        ],
+        "expected": "Correct IP returned"
+      },
+      {
+        "step": "Restart the Server service or the host per change policy",
+        "commands": [],
+        "expected": "Share online"
+      }
+    ],
+    "verification": "Three users across different teams confirm access restored.",
+    "client_explanation": "The central storage that holds your team files had a temporary fault. I brought it back and confirmed with several people that everything opens again. No files were lost.",
+    "escalate_if": [
+      "storage shows hardware failure",
+      "data loss is suspected - engage infrastructure team immediately"
+    ]
+  },
+  {
+    "id": "ENT-002",
+    "title": "Site-wide DNS server not responding",
+    "category": "Enterprise",
+    "level": "L2",
+    "est_minutes": 30,
+    "symptoms": [
+      "Many users cannot resolve names",
+      "Applications fail with name errors",
+      "Pinging IPs still works"
+    ],
+    "quick_checks": [
+      "nslookup against each configured DNS server",
+      "Check DNS server service on the server",
+      "Check recent changes to the zone"
+    ],
+    "root_causes": [
+      "DNS service stopped on the server",
+      "Zone corruption",
+      "Network path to DNS broken"
+    ],
+    "resolution": [
+      {
+        "step": "Test each DNS server directly",
+        "commands": [
+          "nslookup www.google.com 192.168.1.1"
+        ],
+        "expected": "Identify which servers answer"
+      },
+      {
+        "step": "Restart the DNS service on the affected server per change policy",
+        "commands": [],
+        "expected": "Service running and answering"
+      },
+      {
+        "step": "Repoint clients to a healthy DNS server as an interim fix",
+        "commands": [
+          "netsh interface ip set dns Ethernet static 192.168.1.1"
+        ],
+        "expected": "Resolution restored"
+      },
+      {
+        "step": "Clear client caches after the fix",
+        "commands": [
+          "ipconfig /flushdns"
+        ],
+        "expected": "Fresh resolution"
+      }
+    ],
+    "verification": "nslookup succeeds from several client machines on the site.",
+    "client_explanation": "The office computer that translates website and system names into addresses stopped answering. I restarted it and confirmed that everything resolves normally again.",
+    "escalate_if": [
+      "the DNS database is corrupt",
+      "recursion or forwarding is failing at the firewall"
+    ]
+  }
+]
