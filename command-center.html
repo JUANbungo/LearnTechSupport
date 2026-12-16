@@ -40,13 +40,12 @@
     -webkit-mask-image:linear-gradient(90deg, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%);
     mask-image:linear-gradient(90deg, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%); }
 #chat-panel::before { display:none; }
-  #chat-panel::before { display:none; }
   .card:hover { box-shadow:0 0 18px rgba(168,85,247,0.25); }
-  .pill { border:1px solid var(--olive-3); background:#0d1209; transition:all .15s ease; }
-  .pill.on, .toolchip.on { background:#1d2717; border-color:#cbb06a; color:#e3c987; font-weight:700; box-shadow:none; }
-  .pill:hover, .toolchip:hover { border-color:#a855f7; color:#c084fc; box-shadow:0 0 14px rgba(168,85,247,0.35); }
+  .pill { border:1px solid #26331e; background:#0e130a; color:#9cb389; transition:all .15s ease; }
+  .pill.on, .toolchip.on { background:#1d2817; border-color:#cbb06a; color:#e3c987; font-weight:700; box-shadow:none; }
+  .pill:hover, .toolchip:hover { background:#261738; border-color:#a855f7; color:#e9d5ff; box-shadow:0 0 14px rgba(168,85,247,0.35); }
   .glow { box-shadow:var(--glow); }
-  .drip-divider { width:100%; height:16px; background-repeat:repeat-x; background-size:320px 16px; background-position:left center; background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%2216%22%20viewBox%3D%220%200%20320%2016%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22dw%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%238ba17c%22%2F%3E%3Cstop%20offset%3D%22.5%22%20stop-color%3D%22%234b5c40%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23252e20%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22dp%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%239333ea%22%2F%3E%3Cstop%20offset%3D%22.6%22%20stop-color%3D%22%23c084fc%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23f3e8ff%22%2F%3E%3C%2FlinearGradient%3E%3Cfilter%20id%3D%22dg%22%20x%3D%22-40%25%22%20y%3D%22-40%25%22%20width%3D%22180%25%22%20height%3D%22180%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%221.2%22%20result%3D%22b%22%2F%3E%3CfeMerge%3E%3CfeMergeNode%20in%3D%22b%22%2F%3E%3CfeMergeNode%20in%3D%22SourceGraphic%22%2F%3E%3C%2FfeMerge%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M0%208%20Q80%202%20160%208%20T320%208%22%20fill%3D%22none%22%20stroke%3D%22%23242d1e%22%20stroke-width%3D%222.6%22%20transform%3D%22translate%280%2C1.2%29%22%2F%3E%3Cpath%20d%3D%22M0%208%20Q80%202%20160%208%20T320%208%22%20fill%3D%22none%22%20stroke%3D%22url%28%23dw%29%22%20stroke-width%3D%222.2%22%2F%3E%3Cg%20stroke%3D%22url%28%23dw%29%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M73%200%20L87%2010%22%2F%3E%3Cpath%20d%3D%22M87%200%20L73%2010%22%2F%3E%3Cpath%20d%3D%22M233%206%20L247%2015%22%2F%3E%3Cpath%20d%3D%22M247%206%20L233%2015%22%2F%3E%3C%2Fg%3E%3Crect%20x%3D%2276%22%20y%3D%223%22%20width%3D%228%22%20height%3D%225.5%22%20rx%3D%222%22%20fill%3D%22%235e7350%22%20stroke%3D%22%23222a1d%22%2F%3E%3Crect%20x%3D%22236%22%20y%3D%228.5%22%20width%3D%228%22%20height%3D%225.5%22%20rx%3D%222%22%20fill%3D%22%235e7350%22%20stroke%3D%22%23222a1d%22%2F%3E%3Cpath%20d%3D%22M83.5%209%20Q85.5%2012.5%2084.5%2014.8%20Q83.9%2015.8%2083.3%2014.8%20Q82.3%2012.5%2082.5%209%20Z%22%20fill%3D%22url%28%23dp%29%22%20filter%3D%22url%28%23dg%29%22%2F%3E%3Cpath%20d%3D%22M243.5%2014.5%20Q245%2015.6%20244.5%2015.9%20Q244%2016.1%20243.5%2015.7%20Q243%2015.3%20243.5%2014.5%20Z%22%20fill%3D%22url%28%23dp%29%22%20filter%3D%22url%28%23dg%29%22%2F%3E%3C%2Fsvg%3E"); }
+  .drip-divider { width:100%; height:16px; background-repeat:repeat-x; background-size:200px 16px; background-position:left center; background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%2216%22%20viewBox%3D%220%200%20320%2016%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22dw%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%238ba17c%22%2F%3E%3Cstop%20offset%3D%22.5%22%20stop-color%3D%22%234b5c40%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23252e20%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22dp%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%239333ea%22%2F%3E%3Cstop%20offset%3D%22.6%22%20stop-color%3D%22%23c084fc%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23f3e8ff%22%2F%3E%3C%2FlinearGradient%3E%3Cfilter%20id%3D%22dg%22%20x%3D%22-40%25%22%20y%3D%22-40%25%22%20width%3D%22180%25%22%20height%3D%22180%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%221.2%22%20result%3D%22b%22%2F%3E%3CfeMerge%3E%3CfeMergeNode%20in%3D%22b%22%2F%3E%3CfeMergeNode%20in%3D%22SourceGraphic%22%2F%3E%3C%2FfeMerge%3E%3C%2Ffilter%3E%3C%2Fdefs%3E%3Cpath%20d%3D%22M0%208%20Q80%202%20160%208%20T320%208%22%20fill%3D%22none%22%20stroke%3D%22%23242d1e%22%20stroke-width%3D%222.6%22%20transform%3D%22translate%280%2C1.2%29%22%2F%3E%3Cpath%20d%3D%22M0%208%20Q80%202%20160%208%20T320%208%22%20fill%3D%22none%22%20stroke%3D%22url%28%23dw%29%22%20stroke-width%3D%222.2%22%2F%3E%3Cg%20stroke%3D%22url%28%23dw%29%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M73%200%20L87%2010%22%2F%3E%3Cpath%20d%3D%22M87%200%20L73%2010%22%2F%3E%3Cpath%20d%3D%22M233%206%20L247%2015%22%2F%3E%3Cpath%20d%3D%22M247%206%20L233%2015%22%2F%3E%3C%2Fg%3E%3Crect%20x%3D%2276%22%20y%3D%223%22%20width%3D%228%22%20height%3D%225.5%22%20rx%3D%222%22%20fill%3D%22%235e7350%22%20stroke%3D%22%23222a1d%22%2F%3E%3Crect%20x%3D%22236%22%20y%3D%228.5%22%20width%3D%228%22%20height%3D%225.5%22%20rx%3D%222%22%20fill%3D%22%235e7350%22%20stroke%3D%22%23222a1d%22%2F%3E%3Cpath%20d%3D%22M83.5%209%20Q85.5%2012.5%2084.5%2014.8%20Q83.9%2015.8%2083.3%2014.8%20Q82.3%2012.5%2082.5%209%20Z%22%20fill%3D%22url%28%23dp%29%22%20filter%3D%22url%28%23dg%29%22%2F%3E%3Cpath%20d%3D%22M243.5%2014.5%20Q245%2015.6%20244.5%2015.9%20Q244%2016.1%20243.5%2015.7%20Q243%2015.3%20243.5%2014.5%20Z%22%20fill%3D%22url%28%23dp%29%22%20filter%3D%22url%28%23dg%29%22%2F%3E%3C%2Fsvg%3E"); }
   textarea, input, select { background:#0d1209; border:1px solid var(--olive-3); color:var(--sage); }
   textarea:focus, input:focus, select:focus { outline:1px solid var(--blood); box-shadow:var(--glow); }
   .toolchip { cursor:pointer; user-select:none; transition:all .15s ease; }
@@ -60,8 +59,8 @@
   .clamp2 { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
   section[id], div[id^="sec-"] { scroll-margin-top:92px; }
   .sb-link { display:flex; align-items:center; gap:.5rem; padding:.45rem .6rem; border-radius:.5rem; border:1px solid transparent; color:var(--sage-mut); font-size:12px; transition:all .15s; }
-  .sb-link:hover { color:var(--sage); border-color:var(--olive-3); }
-  .sb-link.active { color:var(--blood-lt); border-color:var(--blood); background:#241a33; box-shadow:var(--glow); }
+  .sb-link:hover { background:#261738; border-color:#a855f7; color:#d8b4fe; box-shadow:0 0 14px rgba(168,85,247,0.35); }
+  .sb-link.active { background:#1b2515; border-color:#cbb06a; color:#e3c987; box-shadow:none; }
   #sidebar { width:248px; transform:translateX(-100%); transition:transform .2s ease, width .2s ease; background:var(--olive-1); }
   #sidebar::after { content:''; position:absolute; top:0; right:0; bottom:0; width:12px; pointer-events:none;
     background-image:var(--wire-v); background-repeat:repeat-y; background-size:22px 160px; background-position:top center;
@@ -105,7 +104,6 @@
   body > header { background:linear-gradient(180deg, rgba(23,31,19,.97), rgba(16,21,13,.98)); }
   body > header .pill { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
   #sidebar { background-color:var(--olive-1); background-image:url('./sidebars/sidebar-panel-bg.png'); background-size:248px auto; background-repeat:repeat-y; }
-  .sb-link.active { background:url('./sidebars/sidebar-nav-active.png') center/100% 100% no-repeat; color:#c084fc; }
   .avatar-wrap { position:relative; display:inline-block; }
   .hud-ring { position:absolute; inset:-6px; width:calc(100% + 12px); height:calc(100% + 12px); pointer-events:none; z-index:2; }
   .hud-ring-sm { inset:-4px; width:calc(100% + 8px); height:calc(100% + 8px); }
@@ -114,12 +112,12 @@
   button.toolchip, button.w-9 { min-height:0; }
   .btn-blood .ic, .btn-gold .ic { filter:sepia(.9) saturate(1.4) hue-rotate(15deg) brightness(1.05); }
   button:hover { border-color:rgba(168,85,247,0.65); box-shadow:0 0 14px rgba(168,85,247,0.35); }
-  .btn-blood, .btn-gold { background:linear-gradient(180deg,#1e2818 0%,#12180e 100%); border:1px solid #3f5233; color:#e7efe0; font-weight:700; box-shadow:none; }
+  .btn-blood, .btn-gold { background:linear-gradient(180deg,#1d2717 0%,#11170d 100%); border:1px solid #384a2d; color:#e7efe0; font-weight:700; box-shadow:none; }
   .btn-blood:hover, .btn-gold:hover, .btn-blood:focus-visible, .btn-gold:focus-visible { background:linear-gradient(135deg,#3b1d5e 0%,#1e162b 100%); border-color:#a855f7; color:#f3e8ff; box-shadow:0 0 18px rgba(168,85,247,0.45); }
   .btn-blood:hover .ic, .btn-gold:hover .ic { filter:none; }
   .btn-danger { background:linear-gradient(180deg,#38160f,#241010); color:#ffd9d9; font-weight:700; border:1px solid rgba(220,80,80,0.4); }
   .btn-danger:hover { border-color:#f87171; box-shadow:0 0 14px rgba(220,80,80,0.4); }
-  button.pill { background:#0d1209; }
+  button.pill { background:#0e130a; color:#9cb389; }
   .tskin { display:inline-block; width:34px; height:18px; background:url('./buttons/toggle-switch-off.png') center/100% 100% no-repeat; }
   input:checked + .tskin { background-image:url('./buttons/toggle-switch-on.png'); }
   #chat-panel { background:url('./hud/hud-chat-window.png') center/100% 100% no-repeat, rgba(14,19,11,0.95); }
@@ -145,7 +143,7 @@
 <header class="sticky top-0 z-40 border-b border-edge bg-panel2/95 backdrop-blur px-4 py-3">
   <div class="max-w-7xl mx-auto flex flex-wrap items-center gap-3 justify-between">
     <div class="flex items-center gap-3">
-      <button onclick="toggleSidebar()" class="pill rounded-lg w-9 h-9 flex items-center justify-center hover:border-purple-500" title="Toggle navigation">☰</button>
+      <button onclick="toggleSidebar()" class="pill rounded-lg w-9 h-9 flex items-center justify-center" title="Toggle navigation">☰</button>
       <img id="logo-img" class="w-9 h-9 rounded-lg border border-purple-500/40 glow" alt="IT Command Center logo">
       <div>
         <h1 class="text-sm font-bold tracking-wide">IT SUPPORT COMMAND CENTER</h1>
@@ -167,13 +165,13 @@
   <div class="p-3 pt-[72px] space-y-4">
     <div class="sb-sec-title text-[10px] font-bold uppercase tracking-widest text-slate-500 px-1">Navigation</div>
     <nav class="space-y-1">
-      <a class="sb-link" data-sec="sec-hero" href="#sec-hero"><span class="text-purple-300 font-mono">01</span><span class="sb-label">Agent Command Hero</span></a>
-      <a class="sb-link" data-sec="sec-analyzer" href="#sec-analyzer"><span class="text-purple-300 font-mono">02</span><span class="sb-label">Problem Analyzer &amp; SLA</span></a>
-      <a class="sb-link" data-sec="solution-card" href="#solution-card"><span class="text-purple-300 font-mono">03</span><span class="sb-label">L1 &amp; Plan B Playbook</span></a>
-      <a class="sb-link" data-sec="toolkit-card" href="#toolkit-card"><span class="text-purple-300 font-mono">04</span><span class="sb-label">L2 Diagnostic Toolkit</span></a>
-      <a class="sb-link" data-sec="sec-email" href="#sec-email"><span class="text-purple-300 font-mono">05</span><span class="sb-label">EU Email Responder</span></a>
-      <a class="sb-link" data-sec="sec-itsm" href="#sec-itsm"><span class="text-purple-300 font-mono">06</span><span class="sb-label">ITSM Work Notes</span></a>
-      <a class="sb-link" data-sec="sec-learn" href="#sec-learn"><span class="text-purple-300 font-mono">07</span><span class="sb-label">Learn Academy</span></a>
+      <a class="sb-link" data-sec="sec-hero" href="#sec-hero"><span class="text-[#e3c987] font-mono">01</span><span class="sb-label">Agent Command Hero</span></a>
+      <a class="sb-link" data-sec="sec-analyzer" href="#sec-analyzer"><span class="text-[#e3c987] font-mono">02</span><span class="sb-label">Problem Analyzer &amp; SLA</span></a>
+      <a class="sb-link" data-sec="solution-card" href="#solution-card"><span class="text-[#e3c987] font-mono">03</span><span class="sb-label">L1 &amp; Plan B Playbook</span></a>
+      <a class="sb-link" data-sec="toolkit-card" href="#toolkit-card"><span class="text-[#e3c987] font-mono">04</span><span class="sb-label">L2 Diagnostic Toolkit</span></a>
+      <a class="sb-link" data-sec="sec-email" href="#sec-email"><span class="text-[#e3c987] font-mono">05</span><span class="sb-label">EU Email Responder</span></a>
+      <a class="sb-link" data-sec="sec-itsm" href="#sec-itsm"><span class="text-[#e3c987] font-mono">06</span><span class="sb-label">ITSM Work Notes</span></a>
+      <a class="sb-link" data-sec="sec-learn" href="#sec-learn"><span class="text-[#e3c987] font-mono">07</span><span class="sb-label">Learn Academy</span></a>
     </nav>
     <div class="sb-sec-title text-[10px] font-bold uppercase tracking-widest text-slate-500 px-1 pt-2">Quick Ticket Presets</div>
     <div class="space-y-1 sb-wide">
@@ -185,7 +183,7 @@
     <div class="sb-sec-title text-[10px] font-bold uppercase tracking-widest text-slate-500 px-1 pt-2">Shift Status</div>
     <div class="sb-wide space-y-1.5 text-xs">
       <div id="sb-hours" class="pill rounded-lg px-3 py-1.5 text-slate-400">…</div>
-      <button onclick="toggleDrawer(true)" class="sb-link w-full text-left"><img src="./icons/icon-ticket-queue.svg" class="ic">Active Tickets: <span id="sb-tickets" class="text-purple-300 font-bold">0</span></button>
+      <button onclick="toggleDrawer(true)" class="sb-link w-full text-left"><img src="./icons/icon-ticket-queue.svg" class="ic">Active Tickets: <span id="sb-tickets" class="text-[#e3c987] font-bold">0</span></button>
     </div>
   </div>
 </aside>
@@ -194,7 +192,7 @@
 <div class="max-w-7xl mx-auto px-4 pt-3 flex flex-wrap items-center gap-2 text-xs">
   <span class="text-slate-400">Engine:</span>
   <span id="engine-status" class="pill rounded-lg px-3 py-1.5 text-amber-300">Smart Offline Engine (no API key)</span>
-  <button onclick="toggleMatrix()" class="pill rounded-lg px-3 py-1.5 hover:border-purple-500"><img src="./icons/icon-matrix-rain.svg" class="ic"> Matrix Rain: <span id="matrix-state">ON</span></button>
+  <button onclick="toggleMatrix()" class="pill rounded-lg px-3 py-1.5"><img src="./icons/icon-matrix-rain.svg" class="ic"> Matrix Rain: <span id="matrix-state">ON</span></button>
   <button onclick="openApiModal()" class="pill rounded-lg px-3 py-1.5 hover:border-sky-500"><img src="./icons/icon-settings-gear.svg" class="ic"> Mistral API Key</button>
   <button onclick="toggleDrawer()" class="btn-gold rounded-lg px-3 py-1.5 ml-auto"><img src="./icons/icon-ticket-queue.svg" class="ic"> Active Tickets &amp; SLA Hold Tracker (<span id="ticket-count">0</span>)</button>
 </div>
@@ -226,13 +224,13 @@
           📷 Upload / Set Reference Avatar
           <input id="avatar-file" type="file" accept="image/*" class="hidden">
         </label>
-        <button onclick="useSvgAvatar()" class="pill rounded-lg px-3 py-1.5 hover:border-purple-500 text-slate-400">✏ Use SVG avatar</button>
-        <button onclick="restorePortrait()" class="pill rounded-lg px-3 py-1.5 hover:border-purple-500 text-slate-400">↺ Default portrait</button>
+        <button onclick="useSvgAvatar()" class="pill rounded-lg px-3 py-1.5 text-slate-400">✏ Use SVG avatar</button>
+        <button onclick="restorePortrait()" class="pill rounded-lg px-3 py-1.5 text-slate-400">↺ Default portrait</button>
       </div>
       <div class="w-full barbed-divider"></div>
       <div class="flex flex-wrap gap-2 text-xs w-full">
         <span id="hero-hours" class="pill rounded-lg px-3 py-1.5 text-slate-400">…</span>
-        <button onclick="toggleDrawer(true)" class="pill rounded-lg px-3 py-1.5 hover:border-purple-500"><img src="./icons/icon-ticket-queue.svg" class="ic">Queue: <span id="hero-tickets" class="text-purple-300 font-bold">0</span></button>
+        <button onclick="toggleDrawer(true)" class="pill rounded-lg px-3 py-1.5"><img src="./icons/icon-ticket-queue.svg" class="ic">Queue: <span id="hero-tickets" class="text-[#e3c987] font-bold">0</span></button>
         <span class="pill rounded-lg px-3 py-1.5 text-slate-400">Engine: <span id="hero-engine" class="text-slate-300">offline</span></span>
       </div>
     </div>
@@ -360,7 +358,7 @@
           <button onclick="copyText('email-body','Email body copied')" class="pill rounded px-2 py-0.5 text-[11px] hover:border-sky-500">Copy Email Body</button>
           <button onclick="openMailto()" class="pill rounded px-2 py-0.5 text-[11px] hover:border-sky-500">✉ Mail app</button>
           <button onclick="openGmail()" class="pill rounded px-2 py-0.5 text-[11px] hover:border-red-500 text-red-300">G Gmail</button>
-          <button onclick="openYahoo()" class="pill rounded px-2 py-0.5 text-[11px] hover:border-purple-500 text-purple-300">Y! Yahoo</button>
+          <button onclick="openYahoo()" class="pill rounded px-2 py-0.5 text-[11px] text-[#e3c987]">Y! Yahoo</button>
         </div>
         <textarea id="email-body" readonly rows="14" class="w-full rounded-lg p-2 text-sm font-mono"></textarea>
       </div>
@@ -434,7 +432,7 @@
 </div>
 
 <!-- ============ FLOATING AGENT CHAT WIDGET ============ -->
-<button id="chat-pill" onclick="toggleChat(true)" class="hidden fixed bottom-5 right-5 z-40 pill rounded-full pl-1.5 pr-4 py-1.5 flex items-center gap-2 text-xs hover:border-purple-500">
+<button id="chat-pill" onclick="toggleChat(true)" class="hidden fixed bottom-5 right-5 z-40 pill rounded-full pl-1.5 pr-4 py-1.5 flex items-center gap-2 text-xs">
   <span class="relative avatar-wrap">
     <img src="./hud/hud-avatar-ring.png" class="hud-ring hud-ring-sm" alt="">
     <span class="agent-svg block w-9 h-9 rounded-full overflow-hidden border border-purple-500/50"></span>
@@ -459,7 +457,7 @@
       <div id="chat-head-name" class="text-xs font-bold text-slate-200">Agent Bungo</div>
       <div id="chat-head-role" class="text-[10px] text-slate-400">Admin</div>
     </div>
-    <button onclick="toggleChat(false)" class="ml-auto pill rounded px-2 py-1 text-xs hover:border-purple-500">✕</button>
+    <button onclick="toggleChat(false)" class="ml-auto pill rounded px-2 py-1 text-xs">✕</button>
   </div>
   <div id="chat-msgs" class="flex-1 overflow-y-auto p-3 space-y-2 text-xs"></div>
   <div class="px-3 pb-2 flex flex-wrap gap-1.5">
@@ -2389,7 +2387,7 @@ function renderLearnList(lv) {
   html += '<div class="grid grid-cols-1 md:grid-cols-2 gap-3">';
   items.forEach(function (l) {
     var isDone = done.indexOf(l.id) !== -1;
-    html += '<button onclick="openLesson(\'' + l.id + '\')" class="text-left rounded-lg border border-[#26331e] bg-[#0d1209] hover:border-purple-500 hover:shadow-[0_0_14px_rgba(168,85,247,0.35)] transition-all p-3">' +
+    html += '<button onclick="openLesson(\'' + l.id + '\')" class="text-left rounded-lg border border-[#26331e] bg-[#0d1209] hover:shadow-[0_0_14px_rgba(168,85,247,0.35)] transition-all p-3">' +
       '<div class="flex items-center gap-2"><span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#1d2717] text-[#e3c987] border border-[#cbb06a]">L' + l.lv + '</span>' +
       '<span class="text-xs font-bold">' + l.title + '</span>' +
       (isDone ? '<span class="ml-auto text-[10px] text-emerald-400">✓ reviewed</span>' : '<span class="ml-auto text-[10px] text-slate-500">' + l.mins + ' min</span>') + '</div>' +
@@ -2457,7 +2455,7 @@ function renderExamQ() {
     '<span class="text-[11px] text-slate-400">Question ' + (st.idx + 1) + ' of ' + st.qs.length + '</span></div>' +
     '<div class="text-sm font-bold mb-3">' + q.q + '</div><div class="space-y-2">';
   q.o.forEach(function (opt, oi) {
-    html += '<button onclick="examPick(' + oi + ')" class="w-full text-left rounded-lg border border-[#26331e] bg-[#0d1209] hover:border-purple-500 hover:shadow-[0_0_14px_rgba(168,85,247,0.35)] transition-all px-3 py-2 text-xs">' +
+    html += '<button onclick="examPick(' + oi + ')" class="w-full text-left rounded-lg border border-[#26331e] bg-[#0d1209] hover:shadow-[0_0_14px_rgba(168,85,247,0.35)] transition-all px-3 py-2 text-xs">' +
       String.fromCharCode(65 + oi) + '. ' + opt + '</button>';
   });
   html += '</div></div>';
@@ -2498,7 +2496,7 @@ function renderRpList() {
   var best = localStorage.getItem('itscc_rp_best');
   var html = '<div class="text-[11px] text-slate-400 mb-3">Live-ticket simulations: choose your actions under pressure, get instant coaching on every decision. ' + (best ? 'Best run: ' + best + '% optimal.' : '') + '</div><div class="grid grid-cols-1 md:grid-cols-2 gap-3">';
   SCENARIOS.forEach(function (sc) {
-    html += '<button onclick="rpStart(\'' + sc.id + '\')" class="text-left rounded-lg border border-[#26331e] bg-[#0d1209] hover:border-purple-500 hover:shadow-[0_0_14px_rgba(168,85,247,0.35)] transition-all p-3">' +
+    html += '<button onclick="rpStart(\'' + sc.id + '\')" class="text-left rounded-lg border border-[#26331e] bg-[#0d1209] hover:shadow-[0_0_14px_rgba(168,85,247,0.35)] transition-all p-3">' +
       '<div class="flex items-center gap-2"><span class="text-[10px] px-1.5 py-0.5 rounded bg-[#1d2717] text-[#e3c987] border border-[#cbb06a]">' + sc.sev + '</span></div>' +
       '<div class="text-xs font-bold mt-1">' + sc.title + '</div></button>';
   });
@@ -2520,7 +2518,7 @@ function renderRpStep() {
     '<div class="text-[10px] text-slate-500 mb-1">' + st.sc.title + ' · step ' + (st.step + 1) + '/' + st.sc.steps.length + ' · score ' + st.score + '</div>' +
     '<div class="text-xs">' + step.msg + '</div></div><div class="space-y-2">';
   step.opts.forEach(function (o, oi) {
-    html += '<button onclick="rpChoose(' + st.step + ',' + oi + ')" class="w-full text-left rounded-lg border border-[#26331e] bg-[#0d1209] hover:border-purple-500 hover:shadow-[0_0_14px_rgba(168,85,247,0.35)] transition-all px-3 py-2 text-xs">' + o.t + '</button>';
+    html += '<button onclick="rpChoose(' + st.step + ',' + oi + ')" class="w-full text-left rounded-lg border border-[#26331e] bg-[#0d1209] hover:shadow-[0_0_14px_rgba(168,85,247,0.35)] transition-all px-3 py-2 text-xs">' + o.t + '</button>';
   });
   html += '</div><div id="rp-fb" class="mt-3"></div></div>';
   document.getElementById('rp-area').innerHTML = html;
