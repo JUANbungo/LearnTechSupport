@@ -3,10 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline' https://cdn.tailwindcss.com; style-src 'unsafe-inline' https://cdn.tailwindcss.com; connect-src https://api.mistral.ai; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline' https://cdn.tailwindcss.com; style-src 'unsafe-inline' https://cdn.tailwindcss.com; connect-src https://api.mistral.ai; img-src 'self' data:; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link id="favicon" rel="icon" type="image/svg+xml" href="./icons/icon-crest.svg">
 <link rel="alternate icon" type="image/png" href="./icons/icon-crest.png">
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#10150d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
 <title>L1/L2 IT Support Command Center — AI Triage &amp; European Client Responder</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
@@ -23,8 +28,8 @@
     background:rgba(16,21,13,0.88);
     backdrop-filter:blur(6px);
     -webkit-backdrop-filter:blur(6px);
-    border:2px solid var(--wire1);
-    border-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20600%2072%22%20width%3D%22600%22%20height%3D%2272%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3Cfilter%20id%3D%22purpleGlow%22%20x%3D%22-30%25%22%20y%3D%22-30%25%22%20width%3D%22160%25%22%20height%3D%22160%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%222.5%22%20result%3D%22blur%22%2F%3E%3CfeMerge%3E%3CfeMergeNode%20in%3D%22blur%22%2F%3E%3CfeMergeNode%20in%3D%22SourceGraphic%22%2F%3E%3C%2FfeMerge%3E%3C%2Ffilter%3E%3ClinearGradient%20id%3D%22wireMetal%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2396ad84%22%2F%3E%3Cstop%20offset%3D%2250%25%22%20stop-color%3D%22%234b5c40%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23252e20%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22purpleBlood%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%239333ea%22%2F%3E%3Cstop%20offset%3D%2260%25%22%20stop-color%3D%22%23c084fc%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23f3e8ff%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3C%21--%20Twisted%20Strands%20--%3E%3Cpath%20d%3D%22M0%2C26%20Q37.5%2C21%2075%2C26%20T150%2C26%20T225%2C26%20T300%2C26%20T375%2C26%20T450%2C26%20T525%2C26%20T600%2C26%22%20fill%3D%22none%22%20stroke%3D%22url%28%23wireMetal%29%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M0%2C26%20Q37.5%2C31%2075%2C26%20T150%2C26%20T225%2C26%20T300%2C26%20T375%2C26%20T450%2C26%20T525%2C26%20T600%2C26%22%20fill%3D%22none%22%20stroke%3D%22%2336422e%22%20stroke-width%3D%222.6%22%2F%3E%3C%21--%20Barb%20Cluster%201%20--%3E%3Cg%20transform%3D%22translate%2875%2C26%29%22%3E%3Cline%20x1%3D%22-11%22%20y1%3D%22-14%22%20x2%3D%2211%22%20y2%3D%2214%22%20stroke%3D%22url%28%23wireMetal%29%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%2211%22%20y1%3D%22-14%22%20x2%3D%22-11%22%20y2%3D%2214%22%20stroke%3D%22url%28%23wireMetal%29%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%2F%3E%3Crect%20x%3D%22-5%22%20y%3D%22-4%22%20width%3D%2210%22%20height%3D%228%22%20rx%3D%222%22%20fill%3D%22%235e7350%22%20stroke%3D%22%23222a1d%22%20stroke-width%3D%221.2%22%2F%3E%3Cpath%20d%3D%22M-3%2C3%20Q2%2C7%209%2C14%20L9%2C27%20C9%2C31%2013%2C31%2013%2C27%20L11%2C14%20Z%22%20fill%3D%22url%28%23purpleBlood%29%22%20filter%3D%22url%28%23purpleGlow%29%22%2F%3E%3C%2Fg%3E%3C%21--%20Barb%20Cluster%202%20--%3E%3Cg%20transform%3D%22translate%28225%2C26%29%22%3E%3Cline%20x1%3D%22-11%22%20y1%3D%22-14%22%20x2%3D%2211%22%20y2%3D%2214%22%20stroke%3D%22url%28%23wireMetal%29%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%2211%22%20y1%3D%22-14%22%20x2%3D%22-11%22%20y2%3D%2214%22%20stroke%3D%22url%28%23wireMetal%29%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%2F%3E%3Crect%20x%3D%22-5%22%20y%3D%22-4%22%20width%3D%2210%22%20height%3D%228%22%20rx%3D%222%22%20fill%3D%22%235e7350%22%20stroke%3D%22%23222a1d%22%20stroke-width%3D%221.2%22%2F%3E%3Cpath%20d%3D%22M-9%2C13%20L-11%2C32%20C-11%2C36%20-7%2C36%20-7%2C32%20L-7%2C13%20Z%22%20fill%3D%22url%28%23purpleBlood%29%22%20filter%3D%22url%28%23purpleGlow%29%22%2F%3E%3Ccircle%20cx%3D%22-9%22%20cy%3D%2242%22%20r%3D%222.2%22%20fill%3D%22%23d8b4fe%22%20filter%3D%22url%28%23purpleGlow%29%22%2F%3E%3C%2Fg%3E%3C%21--%20Barb%20Cluster%203%20--%3E%3Cg%20transform%3D%22translate%28375%2C26%29%22%3E%3Cline%20x1%3D%22-11%22%20y1%3D%22-14%22%20x2%3D%2211%22%20y2%3D%2214%22%20stroke%3D%22url%28%23wireMetal%29%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%2211%22%20y1%3D%22-14%22%20x2%3D%22-11%22%20y2%3D%2214%22%20stroke%3D%22url%28%23wireMetal%29%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%2F%3E%3Crect%20x%3D%22-5%22%20y%3D%22-4%22%20width%3D%2210%22%20height%3D%228%22%20rx%3D%222%22%20fill%3D%22%235e7350%22%20stroke%3D%22%23222a1d%22%20stroke-width%3D%221.2%22%2F%3E%3Cpath%20d%3D%22M2%2C3%20Q5%2C8%2010%2C14%20L10%2C24%20C10%2C28%2014%2C28%2014%2C24%20L11%2C14%20Z%22%20fill%3D%22url%28%23purpleBlood%29%22%20filter%3D%22url%28%23purpleGlow%29%22%2F%3E%3C%2Fg%3E%3C%21--%20Barb%20Cluster%204%20--%3E%3Cg%20transform%3D%22translate%28525%2C26%29%22%3E%3Cline%20x1%3D%22-11%22%20y1%3D%22-14%22%20x2%3D%2211%22%20y2%3D%2214%22%20stroke%3D%22url%28%23wireMetal%29%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%2211%22%20y1%3D%22-14%22%20x2%3D%22-11%22%20y2%3D%2214%22%20stroke%3D%22url%28%23wireMetal%29%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%2F%3E%3Crect%20x%3D%22-5%22%20y%3D%22-4%22%20width%3D%2210%22%20height%3D%228%22%20rx%3D%222%22%20fill%3D%22%235e7350%22%20stroke%3D%22%23222a1d%22%20stroke-width%3D%221.2%22%2F%3E%3Cpath%20d%3D%22M-8%2C12%20L-10%2C29%20C-10%2C33%20-6%2C33%20-6%2C29%20L-6%2C12%20Z%22%20fill%3D%22url%28%23purpleBlood%29%22%20filter%3D%22url%28%23purpleGlow%29%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 36 round;
+    border:12px solid transparent;
+    border-image:url('./hud/hud-card-frame.png') 24 round;
     transition:border-color .2s ease, box-shadow .2s ease;
   }
   .card:hover { box-shadow:0 0 20px rgba(168,85,247,0.25); }
@@ -34,7 +39,7 @@
     linear-gradient(#cbb06a,#cbb06a) right 0 bottom 0/14px 2px no-repeat,
     linear-gradient(#cbb06a,#cbb06a) right 0 bottom 0/2px 14px no-repeat; }
   .pill { border:1px solid var(--olive-3); background:#0d1209; transition:all .15s ease; }
-  .pill.on { background:#241a33; color:var(--blood-lt); border-color:var(--blood); font-weight:700; box-shadow:var(--glow); }
+  .pill.on { background:linear-gradient(180deg,#3d1f61,#241238); color:#d8b4fe; border-color:#a855f7; font-weight:700; box-shadow:var(--glow); }
   .pill:hover { border-color:var(--blood); }
   .glow { box-shadow:var(--glow); }
   .drip-divider { height:14px; background-repeat:repeat-x; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='18'%3E%3Cpath d='M0 6 Q100 2 200 6 T400 6' stroke='%235d6e52' stroke-width='2' fill='none'/%3E%3Cpath d='M60 8 q3 8 0 13 q-3 -4 0 -13' fill='%23a855f7'/%3E%3Cpath d='M180 8 q2 6 0 10 q-2 -3 0 -10' fill='%237e22ce'/%3E%3Cpath d='M300 8 q3 9 0 14 q-3 -5 0 -14' fill='%23c084fc'/%3E%3C/svg%3E"); }
@@ -68,7 +73,7 @@
   .chat-msg.user { background:#241a33; border-color:var(--blood-dk); margin-left:2rem; }
   .chat-chip { border:1px solid var(--olive-3); background:#0d1209; border-radius:9999px; padding:.25rem .6rem; font-size:10px; color:var(--sage-mut); transition:all .15s; }
   .chat-chip:hover { border-color:var(--blood); color:var(--blood-lt); box-shadow:var(--glow); }
-  .wire-top { border-bottom:2px solid var(--wire1); border-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20600%2072%22%20width%3D%22600%22%20height%3D%2272%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3Cfilter%20id%3D%22purpleGlow%22%20x%3D%22-30%25%22%20y%3D%22-30%25%22%20width%3D%22160%25%22%20height%3D%22160%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%222.5%22%20result%3D%22blur%22%2F%3E%3CfeMerge%3E%3CfeMergeNode%20in%3D%22blur%22%2F%3E%3CfeMergeNode%20in%3D%22SourceGraphic%22%2F%3E%3C%2FfeMerge%3E%3C%2Ffilter%3E%3ClinearGradient%20id%3D%22wireMetal%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2396ad84%22%2F%3E%3Cstop%20offset%3D%2250%25%22%20stop-color%3D%22%234b5c40%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23252e20%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22purpleBlood%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%239333ea%22%2F%3E%3Cstop%20offset%3D%2260%25%22%20stop-color%3D%22%23c084fc%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23f3e8ff%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3C%21--%20Twisted%20Strands%20--%3E%3Cpath%20d%3D%22M0%2C26%20Q37.5%2C21%2075%2C26%20T150%2C26%20T225%2C26%20T300%2C26%20T375%2C26%20T450%2C26%20T525%2C26%20T600%2C26%22%20fill%3D%22none%22%20stroke%3D%22url%28%23wireMetal%29%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M0%2C26%20Q37.5%2C31%2075%2C26%20T150%2C26%20T225%2C26%20T300%2C26%20T375%2C26%20T450%2C26%20T525%2C26%20T600%2C26%22%20fill%3D%22none%22%20stroke%3D%22%2336422e%22%20stroke-width%3D%222.6%22%2F%3E%3C%21--%20Barb%20Cluster%201%20--%3E%3Cg%20transform%3D%22translate%2875%2C26%29%22%3E%3Cline%20x1%3D%22-11%22%20y1%3D%22-14%22%20x2%3D%2211%22%20y2%3D%2214%22%20stroke%3D%22url%28%23wireMetal%29%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%2211%22%20y1%3D%22-14%22%20x2%3D%22-11%22%20y2%3D%2214%22%20stroke%3D%22url%28%23wireMetal%29%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%2F%3E%3Crect%20x%3D%22-5%22%20y%3D%22-4%22%20width%3D%2210%22%20height%3D%228%22%20rx%3D%222%22%20fill%3D%22%235e7350%22%20stroke%3D%22%23222a1d%22%20stroke-width%3D%221.2%22%2F%3E%3Cpath%20d%3D%22M-3%2C3%20Q2%2C7%209%2C14%20L9%2C27%20C9%2C31%2013%2C31%2013%2C27%20L11%2C14%20Z%22%20fill%3D%22url%28%23purpleBlood%29%22%20filter%3D%22url%28%23purpleGlow%29%22%2F%3E%3C%2Fg%3E%3C%21--%20Barb%20Cluster%202%20--%3E%3Cg%20transform%3D%22translate%28225%2C26%29%22%3E%3Cline%20x1%3D%22-11%22%20y1%3D%22-14%22%20x2%3D%2211%22%20y2%3D%2214%22%20stroke%3D%22url%28%23wireMetal%29%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%2211%22%20y1%3D%22-14%22%20x2%3D%22-11%22%20y2%3D%2214%22%20stroke%3D%22url%28%23wireMetal%29%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%2F%3E%3Crect%20x%3D%22-5%22%20y%3D%22-4%22%20width%3D%2210%22%20height%3D%228%22%20rx%3D%222%22%20fill%3D%22%235e7350%22%20stroke%3D%22%23222a1d%22%20stroke-width%3D%221.2%22%2F%3E%3Cpath%20d%3D%22M-9%2C13%20L-11%2C32%20C-11%2C36%20-7%2C36%20-7%2C32%20L-7%2C13%20Z%22%20fill%3D%22url%28%23purpleBlood%29%22%20filter%3D%22url%28%23purpleGlow%29%22%2F%3E%3Ccircle%20cx%3D%22-9%22%20cy%3D%2242%22%20r%3D%222.2%22%20fill%3D%22%23d8b4fe%22%20filter%3D%22url%28%23purpleGlow%29%22%2F%3E%3C%2Fg%3E%3C%21--%20Barb%20Cluster%203%20--%3E%3Cg%20transform%3D%22translate%28375%2C26%29%22%3E%3Cline%20x1%3D%22-11%22%20y1%3D%22-14%22%20x2%3D%2211%22%20y2%3D%2214%22%20stroke%3D%22url%28%23wireMetal%29%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%2211%22%20y1%3D%22-14%22%20x2%3D%22-11%22%20y2%3D%2214%22%20stroke%3D%22url%28%23wireMetal%29%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%2F%3E%3Crect%20x%3D%22-5%22%20y%3D%22-4%22%20width%3D%2210%22%20height%3D%228%22%20rx%3D%222%22%20fill%3D%22%235e7350%22%20stroke%3D%22%23222a1d%22%20stroke-width%3D%221.2%22%2F%3E%3Cpath%20d%3D%22M2%2C3%20Q5%2C8%2010%2C14%20L10%2C24%20C10%2C28%2014%2C28%2014%2C24%20L11%2C14%20Z%22%20fill%3D%22url%28%23purpleBlood%29%22%20filter%3D%22url%28%23purpleGlow%29%22%2F%3E%3C%2Fg%3E%3C%21--%20Barb%20Cluster%204%20--%3E%3Cg%20transform%3D%22translate%28525%2C26%29%22%3E%3Cline%20x1%3D%22-11%22%20y1%3D%22-14%22%20x2%3D%2211%22%20y2%3D%2214%22%20stroke%3D%22url%28%23wireMetal%29%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%2211%22%20y1%3D%22-14%22%20x2%3D%22-11%22%20y2%3D%2214%22%20stroke%3D%22url%28%23wireMetal%29%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%2F%3E%3Crect%20x%3D%22-5%22%20y%3D%22-4%22%20width%3D%2210%22%20height%3D%228%22%20rx%3D%222%22%20fill%3D%22%235e7350%22%20stroke%3D%22%23222a1d%22%20stroke-width%3D%221.2%22%2F%3E%3Cpath%20d%3D%22M-8%2C12%20L-10%2C29%20C-10%2C33%20-6%2C33%20-6%2C29%20L-6%2C12%20Z%22%20fill%3D%22url%28%23purpleBlood%29%22%20filter%3D%22url%28%23purpleGlow%29%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 36 round; }
+  .wire-top { border-bottom:26px solid transparent; border-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20600%2072%22%20width%3D%22600%22%20height%3D%2272%22%20preserveAspectRatio%3D%22none%22%3E%3Cdefs%3E%3Cfilter%20id%3D%22purpleGlow%22%20x%3D%22-30%25%22%20y%3D%22-30%25%22%20width%3D%22160%25%22%20height%3D%22160%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%222.5%22%20result%3D%22blur%22%2F%3E%3CfeMerge%3E%3CfeMergeNode%20in%3D%22blur%22%2F%3E%3CfeMergeNode%20in%3D%22SourceGraphic%22%2F%3E%3C%2FfeMerge%3E%3C%2Ffilter%3E%3ClinearGradient%20id%3D%22wireMetal%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%2396ad84%22%2F%3E%3Cstop%20offset%3D%2250%25%22%20stop-color%3D%22%234b5c40%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23252e20%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22purpleBlood%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%239333ea%22%2F%3E%3Cstop%20offset%3D%2260%25%22%20stop-color%3D%22%23c084fc%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23f3e8ff%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3C%21--%20Twisted%20Strands%20--%3E%3Cpath%20d%3D%22M0%2C26%20Q37.5%2C21%2075%2C26%20T150%2C26%20T225%2C26%20T300%2C26%20T375%2C26%20T450%2C26%20T525%2C26%20T600%2C26%22%20fill%3D%22none%22%20stroke%3D%22url%28%23wireMetal%29%22%20stroke-width%3D%223%22%2F%3E%3Cpath%20d%3D%22M0%2C26%20Q37.5%2C31%2075%2C26%20T150%2C26%20T225%2C26%20T300%2C26%20T375%2C26%20T450%2C26%20T525%2C26%20T600%2C26%22%20fill%3D%22none%22%20stroke%3D%22%2336422e%22%20stroke-width%3D%222.6%22%2F%3E%3C%21--%20Barb%20Cluster%201%20--%3E%3Cg%20transform%3D%22translate%2875%2C26%29%22%3E%3Cline%20x1%3D%22-11%22%20y1%3D%22-14%22%20x2%3D%2211%22%20y2%3D%2214%22%20stroke%3D%22url%28%23wireMetal%29%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%2211%22%20y1%3D%22-14%22%20x2%3D%22-11%22%20y2%3D%2214%22%20stroke%3D%22url%28%23wireMetal%29%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%2F%3E%3Crect%20x%3D%22-5%22%20y%3D%22-4%22%20width%3D%2210%22%20height%3D%228%22%20rx%3D%222%22%20fill%3D%22%235e7350%22%20stroke%3D%22%23222a1d%22%20stroke-width%3D%221.2%22%2F%3E%3Cpath%20d%3D%22M-3%2C3%20Q2%2C7%209%2C14%20L9%2C27%20C9%2C31%2013%2C31%2013%2C27%20L11%2C14%20Z%22%20fill%3D%22url%28%23purpleBlood%29%22%20filter%3D%22url%28%23purpleGlow%29%22%2F%3E%3C%2Fg%3E%3C%21--%20Barb%20Cluster%202%20--%3E%3Cg%20transform%3D%22translate%28225%2C26%29%22%3E%3Cline%20x1%3D%22-11%22%20y1%3D%22-14%22%20x2%3D%2211%22%20y2%3D%2214%22%20stroke%3D%22url%28%23wireMetal%29%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%2211%22%20y1%3D%22-14%22%20x2%3D%22-11%22%20y2%3D%2214%22%20stroke%3D%22url%28%23wireMetal%29%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%2F%3E%3Crect%20x%3D%22-5%22%20y%3D%22-4%22%20width%3D%2210%22%20height%3D%228%22%20rx%3D%222%22%20fill%3D%22%235e7350%22%20stroke%3D%22%23222a1d%22%20stroke-width%3D%221.2%22%2F%3E%3Cpath%20d%3D%22M-9%2C13%20L-11%2C32%20C-11%2C36%20-7%2C36%20-7%2C32%20L-7%2C13%20Z%22%20fill%3D%22url%28%23purpleBlood%29%22%20filter%3D%22url%28%23purpleGlow%29%22%2F%3E%3Ccircle%20cx%3D%22-9%22%20cy%3D%2242%22%20r%3D%222.2%22%20fill%3D%22%23d8b4fe%22%20filter%3D%22url%28%23purpleGlow%29%22%2F%3E%3C%2Fg%3E%3C%21--%20Barb%20Cluster%203%20--%3E%3Cg%20transform%3D%22translate%28375%2C26%29%22%3E%3Cline%20x1%3D%22-11%22%20y1%3D%22-14%22%20x2%3D%2211%22%20y2%3D%2214%22%20stroke%3D%22url%28%23wireMetal%29%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%2211%22%20y1%3D%22-14%22%20x2%3D%22-11%22%20y2%3D%2214%22%20stroke%3D%22url%28%23wireMetal%29%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%2F%3E%3Crect%20x%3D%22-5%22%20y%3D%22-4%22%20width%3D%2210%22%20height%3D%228%22%20rx%3D%222%22%20fill%3D%22%235e7350%22%20stroke%3D%22%23222a1d%22%20stroke-width%3D%221.2%22%2F%3E%3Cpath%20d%3D%22M2%2C3%20Q5%2C8%2010%2C14%20L10%2C24%20C10%2C28%2014%2C28%2014%2C24%20L11%2C14%20Z%22%20fill%3D%22url%28%23purpleBlood%29%22%20filter%3D%22url%28%23purpleGlow%29%22%2F%3E%3C%2Fg%3E%3C%21--%20Barb%20Cluster%204%20--%3E%3Cg%20transform%3D%22translate%28525%2C26%29%22%3E%3Cline%20x1%3D%22-11%22%20y1%3D%22-14%22%20x2%3D%2211%22%20y2%3D%2214%22%20stroke%3D%22url%28%23wireMetal%29%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%2F%3E%3Cline%20x1%3D%2211%22%20y1%3D%22-14%22%20x2%3D%22-11%22%20y2%3D%2214%22%20stroke%3D%22url%28%23wireMetal%29%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%2F%3E%3Crect%20x%3D%22-5%22%20y%3D%22-4%22%20width%3D%2210%22%20height%3D%228%22%20rx%3D%222%22%20fill%3D%22%235e7350%22%20stroke%3D%22%23222a1d%22%20stroke-width%3D%221.2%22%2F%3E%3Cpath%20d%3D%22M-8%2C12%20L-10%2C29%20C-10%2C33%20-6%2C33%20-6%2C29%20L-6%2C12%20Z%22%20fill%3D%22url%28%23purpleBlood%29%22%20filter%3D%22url%28%23purpleGlow%29%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 0 0 72 0 repeat-x; }
   .agent-edit { background:transparent; border:none; border-bottom:1px dashed transparent; color:var(--sage); font-weight:700; }
   .agent-edit:hover, .agent-edit:focus { border-bottom-color:var(--gold); outline:none; box-shadow:none; }
   @keyframes pulseDot { 0%,100% { opacity:1; } 50% { opacity:.35; } }
@@ -91,23 +96,24 @@
   #matrix-layer img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
   body.matrix-off #matrix-layer { opacity:0; visibility:hidden; }
   .site-main { position:relative; z-index:10; }
-  body > header { background-image:url('./hud/hud-header-bar.png'); background-size:100% 100%; }
+  body > header { background:linear-gradient(180deg, rgba(23,31,19,.97), rgba(16,21,13,.98)); }
+  body > header .pill { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
   #sidebar { background-color:var(--olive-1); background-image:url('./sidebars/sidebar-panel-bg.png'); background-size:248px auto; background-repeat:repeat-y; }
   .sb-link.active { background:url('./sidebars/sidebar-nav-active.png') center/100% 100% no-repeat; color:#c084fc; }
   .avatar-wrap { position:relative; display:inline-block; }
   .hud-ring { position:absolute; inset:-6px; width:calc(100% + 12px); height:calc(100% + 12px); pointer-events:none; z-index:2; }
   .hud-ring-sm { inset:-4px; width:calc(100% + 8px); height:calc(100% + 8px); }
   #sec-hero::before { content:''; position:absolute; inset:0; pointer-events:none; background:url('./hud/hud-corner-brackets.png') center/100% 100% no-repeat; opacity:.85; z-index:1; }
-  .ic { width:16px; height:16px; display:inline-block; vertical-align:-3px; margin-right:4px; }
-  .btn-blood { background:url('./buttons/btn-primary-blood.png') center/100% 100% no-repeat; color:#f3e8ff; font-weight:700; border:1px solid rgba(168,85,247,0.5); transition:all .15s; }
-  .btn-blood:hover { box-shadow:0 0 20px rgba(168,85,247,0.45); filter:brightness(1.1); }
-  .btn-gold { background:url('./buttons/btn-olive-gold.png') center/100% 100% no-repeat; color:#f5eeda; font-weight:700; border:1px solid rgba(203,176,106,0.5); transition:all .15s; }
-  .btn-gold:hover { box-shadow:0 0 18px rgba(203,176,106,0.35); filter:brightness(1.08); }
-  .btn-danger { background:url('./buttons/btn-danger-purge.png') center/100% 100% no-repeat; color:#ffd9d9; font-weight:700; border:1px solid rgba(220,80,80,0.45); transition:all .15s; }
-  .btn-danger:hover { box-shadow:0 0 16px rgba(220,80,80,0.4); }
-  button.pill { background-image:url('./buttons/btn-tactical-dark.png'); background-size:100% 100%; background-position:center; background-repeat:no-repeat; }
-  #mode-pills button.pill:not(.on), #itsm-pills button.pill:not(.on) { background-image:url('./buttons/pill-tab-idle.png'); }
-  .pill.on { background-image:url('./buttons/pill-tab-active.png'); background-color:transparent; color:#c084fc; }
+  .ic { width:16px; height:16px; flex:none; }
+  button, label.btn-gold { display:inline-flex; align-items:center; justify-content:center; gap:6px; transition:all .15s ease; }
+  button:hover { border-color:rgba(168,85,247,0.65); box-shadow:0 0 14px rgba(168,85,247,0.35); }
+  .btn-blood { background:linear-gradient(180deg,#3d1f61,#251238); color:#f3e8ff; font-weight:700; border:1px solid rgba(168,85,247,0.55); }
+  .btn-blood:hover { background:linear-gradient(180deg,#4e2777,#2e1650); border-color:#c084fc; box-shadow:0 0 18px rgba(168,85,247,0.5); }
+  .btn-gold { background:linear-gradient(180deg,#2e3820,#1d2513); color:#efe6c8; font-weight:700; border:1px solid rgba(203,176,106,0.45); }
+  .btn-gold:hover { border-color:#cbb06a; box-shadow:0 0 16px rgba(203,176,106,0.3); }
+  .btn-danger { background:linear-gradient(180deg,#38160f,#241010); color:#ffd9d9; font-weight:700; border:1px solid rgba(220,80,80,0.4); }
+  .btn-danger:hover { border-color:#f87171; box-shadow:0 0 14px rgba(220,80,80,0.4); }
+  button.pill { background:#0d1209; }
   .tskin { display:inline-block; width:34px; height:18px; background:url('./buttons/toggle-switch-off.png') center/100% 100% no-repeat; }
   input:checked + .tskin { background-image:url('./buttons/toggle-switch-on.png'); }
   #chat-panel { background:url('./hud/hud-chat-window.png') center/100% 100% no-repeat, rgba(14,19,11,0.95); }
@@ -116,7 +122,7 @@
 <body class="text-slate-200 min-h-screen">
 
 <div id="matrix-layer" aria-hidden="true">
-  <img class="matrix-fallback" src="./backgrounds/purple-matrix-bg-1920x1080.png" alt="">
+  <img class="matrix-fallback" src="./backgrounds/purple-matrix-bg-1920x1080.png" alt="" onerror="window.warnAssets&&warnAssets()">
   <img class="matrix-anim" src="./backgrounds/purple-matrix-animated.svg" alt="" onerror="this.style.display='none'">
 </div>
 
@@ -355,7 +361,7 @@
       </div>
       <div class="flex items-center gap-2 mb-2">
         <span id="itsm-hint" class="text-[11px] text-slate-500"></span>
-        <button onclick="copyWorkNote()" class="ml-auto btn-gold rounded-lg px-3 py-1.5 text-xs">📋 Copy Work Note</button>
+        <button onclick="copyWorkNote()" class="ml-auto btn-gold rounded-lg px-3 py-1.5 text-xs"><img src="./icons/icon-clipboard.svg" class="ic"> Copy Work Note</button>
       </div>
       <textarea id="worknote-output" readonly rows="16" class="w-full rounded-lg p-2 text-xs font-mono"></textarea>
     </div>
@@ -375,7 +381,7 @@
     <button onclick="toggleDrawer()" class="ml-auto pill rounded px-2 py-1 text-xs hover:border-sky-500">✕ Close</button>
   </div>
   <div class="px-4 py-2 border-b border-edge flex flex-wrap gap-2">
-    <button onclick="saveActiveTicket()" class="btn-blood rounded-lg px-3 py-1.5 text-xs">💾 Save current analysis as ticket</button>
+    <button onclick="saveActiveTicket()" class="btn-blood rounded-lg px-3 py-1.5 text-xs"><img src="./icons/icon-save.svg" class="ic"> Save current analysis as ticket</button>
     <button onclick="clearTickets()" class="btn-danger rounded-lg px-3 py-1.5 text-xs">Clear all</button>
   </div>
   <div id="ticket-list" class="flex-1 overflow-y-auto p-3 space-y-2 text-xs"></div>
@@ -423,7 +429,7 @@
     </span>
     <div class="leading-tight">
       <div id="chat-head-name" class="text-xs font-bold text-slate-200">Agent Bungo</div>
-      <div id="chat-head-role" class="text-[10px] text-slate-400">Senior L1/L2 European Support Specialist</div>
+      <div id="chat-head-role" class="text-[10px] text-slate-400">Admin</div>
     </div>
     <button onclick="toggleChat(false)" class="ml-auto pill rounded px-2 py-1 text-xs hover:border-purple-500">✕</button>
   </div>
@@ -1647,15 +1653,28 @@ function toast(msg) {
 /* ================= AGENT IDENTITY & AVATAR ================= */
 
 var AVATAR_SVG = '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" fill="#10150d"/><circle cx="32" cy="34" r="15" fill="#caa27e"/><path d="M18 28 q2-12 14-12 q12 0 14 12 q-6-6-14-6 q-8 0-14 6" fill="#6b4f3a"/><circle cx="26" cy="33" r="5.2" fill="none" stroke="#cbb06a" stroke-width="1.4"/><circle cx="39" cy="33" r="5.2" fill="none" stroke="#cbb06a" stroke-width="1.4"/><path d="M31 33 h3" stroke="#cbb06a" stroke-width="1.4"/><path d="M21 33 h-4 M44 33 h4" stroke="#cbb06a" stroke-width="1.2"/><circle cx="26" cy="33" r="1.4" fill="#241a12"/><circle cx="39" cy="33" r="1.4" fill="#241a12"/><path d="M29 42 q3 1.5 6 0" stroke="#8a6a50" stroke-width="1.2" fill="none"/><rect x="34" y="42.5" width="9" height="2.6" rx="1.2" transform="rotate(-8 34 42.5)" fill="#5d4a33"/><circle cx="43" cy="41.6" r="1.2" fill="#a855f7"/><path d="M45 40 q3-2 4-5 M46.5 41 q3-3 4.5-7" stroke="#9cb389" stroke-width="0.9" fill="none" opacity="0.5"/><path d="M10 64 q4-14 22-14 q18 0 22 14 z" fill="#2a3520"/><path d="M24 51 l8 6 8-6" fill="none" stroke="#1a2214" stroke-width="1.6"/><path d="M27 64 q5-6 10-6 q5 0 10 6" fill="#caa27e" opacity="0.9"/></svg>';
+function warnAssets() {
+  if (document.getElementById('asset-warn')) return;
+  var d = document.createElement('div');
+  d.id = 'asset-warn';
+  d.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:60;max-width:360px;background:#241a33;border:1px solid #a855f7;color:#e7efe0;font:12px/1.5 ui-monospace,monospace;padding:10px 12px;border-radius:8px;box-shadow:0 0 16px rgba(168,85,247,.35)';
+  d.innerHTML = '<b style="color:#c084fc">HUD assets hindi nakita.</b> Para lumabas ang animated background at barbed-wire frames, buksan ang app sa GitHub Pages: <a href="https://juanbungo.github.io/LearnTechSupport/" style="color:#cbb06a;text-decoration:underline">juanbungo.github.io/LearnTechSupport</a> &mdash; o tiyaking katabi ng HTML ang mga folder (backgrounds/, hud/, icons/, buttons/, sidebars/).';
+  document.body.appendChild(d);
+}
 function applyAssets() {
   var fav = document.getElementById('favicon'); if (fav) fav.href = './icons/icon-crest.svg';
   var logo = document.getElementById('logo-img');
-  if (logo) { logo.src = './icons/icon-crest.svg'; logo.onerror = function() { this.onerror = null; this.src = './icons/icon-crest.png'; }; }
+  if (logo) { logo.src = './icons/icon-crest.svg';
+    logo.onerror = function() { this.onerror = function() { warnAssets(); }; this.src = './icons/icon-crest.png'; }; }
 }
 
 
 function agentName() { return localStorage.getItem('itscc_agent_name') || 'Agent Bungo'; }
-function agentRole() { return localStorage.getItem('itscc_agent_role') || 'Senior L1/L2 European Support Specialist'; }
+function agentRole() {
+  var r = localStorage.getItem('itscc_agent_role');
+  if (!r || r === 'Senior L1/L2 European Support Specialist') { r = 'Admin'; localStorage.setItem('itscc_agent_role', r); }
+  return r;
+}
 function applyAgentIdentity() {
   document.getElementById('agent-name-input').value = agentName();
   document.getElementById('agent-role-input').value = agentRole();
@@ -1886,6 +1905,9 @@ renderWorkNote();
 applyAgentIdentity();
 applyAvatar();
 applyAssets();
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  navigator.serviceWorker.register('./sw.js').catch(function () {});
+}
 layoutSidebar();
 if (localStorage.getItem('itscc_matrix') === '0') {
   document.body.classList.add('matrix-off');
