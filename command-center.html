@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline' https://cdn.tailwindcss.com; style-src 'unsafe-inline' https://cdn.tailwindcss.com; connect-src https://api.mistral.ai; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <title>L1/L2 IT Support Command Center — AI Triage &amp; European Client Responder</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
@@ -32,7 +34,11 @@ tailwind.config = {
   @keyframes flash { 0%,100% { background:#7f1d1d; } 50% { background:#dc2626; } }
   textarea, input, select { background:#0b1220; border:1px solid #1f2a3d; color:#e2e8f0; }
   textarea:focus, input:focus, select:focus { outline:1px solid #38bdf8; }
-  .toolchip { cursor:pointer; user-select:none; }
+  .toolchip { cursor:pointer; user-select:none; transition:all .15s ease; }
+  .toolchip:hover { border-color:#38bdf8; }
+  .pill { transition:all .15s ease; }
+  .card:hover { border-color:#2a3a55; }
+  .card { transition:border-color .2s ease; }
   .toast { position:fixed; bottom:1.25rem; left:50%; transform:translateX(-50%); z-index:90; }
   ::-webkit-scrollbar { width:8px; height:8px; }
   ::-webkit-scrollbar-thumb { background:#1f2a3d; border-radius:4px; }
@@ -191,7 +197,9 @@ tailwind.config = {
         <div class="flex items-center gap-1.5 mt-2 mb-1">
           <span class="text-[11px] text-slate-400">Body</span>
           <button onclick="copyText('email-body','Email body copied')" class="pill rounded px-2 py-0.5 text-[11px] hover:border-sky-500">Copy Email Body</button>
-          <button onclick="openMailto()" class="ml-auto pill rounded px-2 py-0.5 text-[11px] hover:border-sky-500">Open in Mail Client (mailto:)</button>
+          <button onclick="openMailto()" class="pill rounded px-2 py-0.5 text-[11px] hover:border-sky-500">✉ Mail app</button>
+          <button onclick="openGmail()" class="pill rounded px-2 py-0.5 text-[11px] hover:border-red-500 text-red-300">G Gmail</button>
+          <button onclick="openYahoo()" class="pill rounded px-2 py-0.5 text-[11px] hover:border-purple-500 text-purple-300">Y! Yahoo</button>
         </div>
         <textarea id="email-body" readonly rows="14" class="w-full rounded-lg p-2 text-sm font-mono"></textarea>
       </div>
@@ -215,6 +223,11 @@ tailwind.config = {
   </section>
 </main>
 
+<footer class="max-w-7xl mx-auto px-4 pb-6 text-[11px] text-slate-500 space-y-1">
+  <p>🔒 <span class="text-slate-400">Security &amp; privacy:</span> all tickets, notes and drafts stay in your browser's localStorage — nothing is uploaded anywhere. The only outbound connections are the Mistral API (only if you set a key) and the Gmail/Yahoo compose windows you open yourself. All displayed content is HTML-escaped to block script injection, and outbound emails are validated against header injection.</p>
+  <p>🛡 <span class="text-slate-400">Safe by design:</span> every command shown is a standard read-only diagnostic or a documented fix — nothing executes automatically, nothing touches the network without your action. Revoke your Mistral API key in the modal when you are done on a shared machine.</p>
+</footer>
+
 <!-- ============ 4. TICKET QUEUE DRAWER ============ -->
 <div id="drawer-overlay" class="hidden fixed inset-0 bg-black/60 z-40" onclick="toggleDrawer()"></div>
 <aside id="drawer" class="fixed right-0 top-0 h-full w-full sm:w-[420px] z-50 bg-panel2 border-l border-edge translate-x-full transition-transform duration-200 flex flex-col">
@@ -233,7 +246,7 @@ tailwind.config = {
 <div id="api-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
   <div class="card rounded-xl p-5 w-full max-w-md space-y-3">
     <h3 class="font-bold text-sm text-sky-300">Mistral API Configuration</h3>
-    <p class="text-[11px] text-slate-400">Optional. Without a key the built-in Smart Offline Rule-Based Engine handles everything. The key is stored only in your browser's localStorage.</p>
+    <p class="text-[11px] text-slate-400">Optional. Without a key the built-in Smart Offline Rule-Based Engine handles everything. The key is stored only in this browser's localStorage, is sent only to <span class="font-mono">api.mistral.ai</span>, and is never included in any email, work note or export. Prefer a scoped/limited key, and remove it when done. Everything else (tickets, notes, drafts) never leaves your browser.</p>
     <input id="api-key-input" type="password" class="w-full rounded-lg p-2 text-sm" placeholder="Mistral API key">
     <select id="api-model" class="w-full rounded-lg p-2 text-sm">
       <option value="mistral-small-latest">mistral-small-latest</option>
@@ -770,6 +783,7 @@ async function mistralAnalyze(problem, platform, sev) {
 async function analyzeProblem() {
   var problem = document.getElementById('problem-input').value.trim();
   if (!problem) { toast('Paste the client issue first'); return; }
+  if (problem.length > 8000) { problem = problem.slice(0, 8000); toast('Input shortened to 8000 characters'); }
   state.problem = problem;
   state.platform = document.getElementById('platform-select').value;
   state.sev = parseInt(document.getElementById('sev-select').value, 10);
@@ -1044,11 +1058,40 @@ async function generateEmail() {
   renderWorkNote();
 }
 
-function openMailto() {
+/* ================= SECURE OUTBOUND EMAIL ================= */
+
+var EMAIL_RE = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+function validRecipient() {
   var to = document.getElementById('client-email').value.trim();
-  var subject = encodeURIComponent(state.emailSubject || document.getElementById('email-subject').value || '');
-  var body = encodeURIComponent(state.emailBody || document.getElementById('email-body').value || '');
+  if (!to) { toast('Enter the client email address first'); return null; }
+  if (!EMAIL_RE.test(to)) { toast('That does not look like a valid email address'); return null; }
+  return to;
+}
+function cleanHeader(v) {
+  return String(v || '').replace(/[\r\n]+/g, ' ').slice(0, 1800);
+}
+function openMailto() {
+  var to = validRecipient();
+  if (!to) return;
+  var subject = encodeURIComponent(cleanHeader(state.emailSubject || document.getElementById('email-subject').value || ''));
+  var body = encodeURIComponent(cleanHeader(state.emailBody || document.getElementById('email-body').value || ''));
   window.location.href = 'mailto:' + to + '?subject=' + subject + '&body=' + body;
+}
+function openGmail() {
+  var to = validRecipient();
+  if (!to) return;
+  var subject = encodeURIComponent(cleanHeader(state.emailSubject || document.getElementById('email-subject').value || ''));
+  var body = encodeURIComponent(cleanHeader(state.emailBody || document.getElementById('email-body').value || ''));
+  window.open('https://mail.google.com/mail/?view=cm&fs=1&tf=1&to=' + encodeURIComponent(to) + '&su=' + subject + '&body=' + body, '_blank', 'noopener,noreferrer');
+  toast('Opened Gmail compose — check the draft, long bodies may be truncated');
+}
+function openYahoo() {
+  var to = validRecipient();
+  if (!to) return;
+  var subject = encodeURIComponent(cleanHeader(state.emailSubject || document.getElementById('email-subject').value || ''));
+  var body = encodeURIComponent(cleanHeader(state.emailBody || document.getElementById('email-body').value || ''));
+  window.open('https://compose.mail.yahoo.com/?to=' + encodeURIComponent(to) + '&subject=' + subject + '&body=' + body, '_blank', 'noopener,noreferrer');
+  toast('Opened Yahoo Mail compose — check the draft, long bodies may be truncated');
 }
 
 /* ================= 3C. INTERNAL WORK-NOTE FORMATTER ================= */
@@ -1186,7 +1229,7 @@ function renderTickets() {
   document.getElementById('ticket-count').textContent = t.length;
   var box = document.getElementById('ticket-list');
   if (!t.length) { box.innerHTML = '<p class="text-slate-500 text-xs p-2">No active tickets. Analyse a problem and click "Save current analysis as ticket".</p>'; return; }
-  box.innerHTML = t.map(function(tk) {
+  box.innerHTML = t.filter(saneTicket).map(function(tk) {
     var remain = '';
     if (tk.slaMins !== null && tk.slaStart) {
       var ms = tk.slaStart + tk.slaMins * 60000 - Date.now();
@@ -1212,8 +1255,14 @@ function deleteTicket(ref) {
   var t = getTickets().filter(function(x) { return x.ref !== ref; });
   setTickets(t); toast('Ticket ' + ref + ' removed');
 }
+function saneTicket(tk) {
+  return tk && tk.ref && typeof tk.ref === 'string'
+    && tk.ref.length < 40 && /^[\w-]+$/.test(tk.ref)
+    && SEV_RULES[tk.sev] !== undefined;
+}
 function loadTicket(ref) {
-  var tk = getTickets().find(function(x) { return x.ref === ref; });
+  if (!/^[\w-]+$/.test(ref)) return;
+  var tk = getTickets().filter(saneTicket).find(function(x) { return x.ref === ref; });
   if (!tk) return;
   state.ticketRef = tk.ref; state.problem = tk.problem; state.platform = tk.platform; state.sev = tk.sev;
   state.l1 = tk.l1 || []; state.planb = tk.planb || []; state.escalation = tk.escalation || '';
