@@ -63,8 +63,7 @@
   .sb-link.active { background:#1b2515; border-color:#cbb06a; color:#e3c987; box-shadow:none; }
   #sidebar { width:248px; transform:translateX(-100%); transition:transform .2s ease, width .2s ease; background:var(--olive-1); }
   #sidebar::after { content:''; position:absolute; top:0; right:0; bottom:0; width:12px; pointer-events:none;
-    background-image:var(--wire-v); background-repeat:repeat-y; background-size:22px 160px; background-position:top center;
-    animation:wire-flow-v 7s linear infinite; }
+    background-image:var(--wire-v); background-repeat:repeat-y; background-size:22px 160px; background-position:top center; }
   body.sb-desktop #sidebar { transform:none; }
   body.sb-desktop .site-main, body.sb-desktop > header { margin-left:248px; }
   body.sb-desktop.sb-mini #sidebar { width:64px; }
@@ -122,14 +121,19 @@
   input:checked + .tskin { background-image:url('./buttons/toggle-switch-on.png'); }
   #chat-panel { background:url('./hud/hud-chat-window.png') center/100% 100% no-repeat, rgba(14,19,11,0.95); }
 
-  @keyframes wire-flow-v { from { background-position:0 0; } to { background-position:0 160px; } }
   body > header { position:sticky; }
-  body > header::after { content:''; position:absolute; left:0; right:0; bottom:-11px; height:22px; pointer-events:none; z-index:1;
-    background-image:var(--wire-h); background-repeat:repeat-x; background-size:160px 22px;
-    -webkit-mask-image:linear-gradient(90deg, transparent 0, #000 32px, #000 calc(100% - 32px), transparent 100%);
-    mask-image:linear-gradient(90deg, transparent 0, #000 32px, #000 calc(100% - 32px), transparent 100%); }
   .barbed-divider { -webkit-mask-image:linear-gradient(90deg, transparent 0, #000 40px, #000 calc(100% - 40px), transparent 100%);
     mask-image:linear-gradient(90deg, transparent 0, #000 40px, #000 calc(100% - 40px), transparent 100%); }
+
+  @media (hover: none) {
+    button:hover, button.pill:hover { background:#0e130a; border-color:#26331e; color:#9cb389; box-shadow:none; }
+    .pill.on:hover, .toolchip.on:hover { background:#1d2817; border-color:#cbb06a; color:#e3c987; }
+    .btn-blood:hover, .btn-gold:hover { background:linear-gradient(180deg,#1d2717 0%,#11170d 100%); border-color:#384a2d; color:#e7efe0; box-shadow:none; }
+    .btn-blood:hover .ic, .btn-gold:hover .ic { filter:sepia(.9) saturate(1.4) hue-rotate(15deg) brightness(1.05); }
+    .sb-link:hover { background:transparent; border-color:transparent; color:#9cb389; box-shadow:none; }
+    .sb-link.active:hover { background:#1b2515; border-color:#cbb06a; color:#e3c987; }
+    .card:hover { box-shadow:none; }
+  }
 </style>
 </head>
 <body class="text-slate-200 min-h-screen">
@@ -206,7 +210,7 @@
       <div class="relative avatar-wrap">
         <span class="agent-svg agent-frame block w-20 h-20 rounded-full overflow-hidden border-2 border-purple-500/50"></span>
         <img class="agent-img agent-frame hidden w-20 h-20 rounded-full object-cover border-2 border-purple-500/50" alt="Agent portrait">
-        <img src="./hud/hud-avatar-ring.png" class="hud-ring" alt="">
+        <img src="./hud/avatar-ring.svg" class="hud-ring" alt="">
       </div>
       <div class="flex-1 min-w-[240px]">
         <div class="flex items-center gap-1.5">
@@ -287,6 +291,7 @@
         <span id="estimate-badge" class="text-[11px] rounded px-2 py-0.5"></span>
         <span id="result-engine" class="text-[11px] text-slate-500 ml-auto"></span>
       </div>
+      <div id="result-match" class="text-[11px] text-slate-500 mb-3"></div>
       <h3 class="text-xs font-bold text-emerald-300 mb-1">A) Primary Step-by-Step Solution (L1 Fix)</h3>
       <ol id="l1-steps" class="list-decimal list-inside text-sm space-y-1 text-slate-300 mb-4"></ol>
       <h3 class="text-xs font-bold text-amber-300 mb-1">B) Plan B / Fallback Method ("If Not Working")</h3>
@@ -386,6 +391,7 @@
       <div id="learn-pills" class="ml-auto flex flex-wrap gap-2">
         <button class="pill on rounded-lg px-3 py-1.5 text-xs" onclick="learnTab('l1',this)">L1 Lessons</button>
         <button class="pill rounded-lg px-3 py-1.5 text-xs" onclick="learnTab('l2',this)">L2 Lessons</button>
+        <button class="pill rounded-lg px-3 py-1.5 text-xs" onclick="learnTab('client',this)">Client Mastery</button>
         <button class="pill rounded-lg px-3 py-1.5 text-xs" onclick="learnTab('exam',this)">Exam</button>
         <button class="pill rounded-lg px-3 py-1.5 text-xs" onclick="learnTab('rp',this)">Scenario Roleplay</button>
       </div>
@@ -434,7 +440,7 @@
 <!-- ============ FLOATING AGENT CHAT WIDGET ============ -->
 <button id="chat-pill" onclick="toggleChat(true)" class="hidden fixed bottom-5 right-5 z-40 pill rounded-full pl-1.5 pr-4 py-1.5 flex items-center gap-2 text-xs">
   <span class="relative avatar-wrap">
-    <img src="./hud/hud-avatar-ring.png" class="hud-ring hud-ring-sm" alt="">
+    <img src="./hud/avatar-ring.svg" class="hud-ring hud-ring-sm" alt="">
     <span class="agent-svg block w-9 h-9 rounded-full overflow-hidden border border-purple-500/50"></span>
     <img class="agent-img hidden w-9 h-9 rounded-full object-cover border border-purple-500/50" alt="">
     <span class="online-dot absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border border-black"></span>
@@ -448,7 +454,7 @@
 <div id="chat-panel" class="hidden fixed bottom-5 right-5 z-40 card rounded-xl flex flex-col overflow-hidden glow">
   <div class="wire-top flex items-center gap-2 px-3 py-2.5 bg-panel2">
     <span class="relative avatar-wrap">
-      <img src="./hud/hud-avatar-ring.png" class="hud-ring hud-ring-sm" alt="">
+      <img src="./hud/avatar-ring.svg" class="hud-ring hud-ring-sm" alt="">
       <span class="agent-svg block w-8 h-8 rounded-full overflow-hidden border border-purple-500/50"></span>
       <img class="agent-img hidden w-8 h-8 rounded-full object-cover border border-purple-500/50" alt="">
       <span class="online-dot absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400"></span>
@@ -562,7 +568,7 @@ var TOOLKIT = {
 };
 
 var KB = [
-  { id:'vpn', platform:'VPN/Network', match:['vpn','error 809','tunnel','forticlient','globalprotect','anyconnect','cannot connect remotely','remote access failed'],
+  { id:'vpn', platform:'VPN/Network', match:['vpn', 'error 809', 'tunnel', 'forticlient', 'globalprotect', 'anyconnect', 'cannot connect remotely', 'remote access failed', 'vpn will not connect', 'remote access', 'work from home', 'cisco', 'ssl vpn', 'timeout'],
     title:'VPN connection failure', estimate:'quick',
     l1:[
       'Confirm the exact error code and whether the connection fails before or after credentials are entered.',
@@ -581,7 +587,7 @@ var KB = [
     escalation:'Escalate to L2/Network if the VPN gateway itself is unreachable from multiple users or if logs show authentication-server timeouts.',
     dataToGather:'Client version, OS build, exact error code, client log file, tracert to the VPN gateway, time of last successful connection (CET).',
     tools:['ping','tracert','nslookup','powershell','eventviewer','anydesk','teamviewer'] },
-  { id:'mfa', platform:'Account/MFA', match:['mfa','2fa','two factor','2-step','verification code','authenticator','locked out','account lockout','otp'],
+  { id:'mfa', platform:'Account/MFA', match:['mfa', '2fa', 'two factor', '2-step', 'verification code', 'authenticator', 'locked out', 'account lockout', 'otp', 'authenticator app', 'new phone', 'lost my phone', 'code not arriving', 'verification failed', 'approval prompt', 'otp code'],
     title:'MFA / 2-Step Verification failure or account lockout', estimate:'quick',
     l1:[
       'Confirm the account status in the directory (disabled, locked, expired password) before touching MFA.',
@@ -598,7 +604,7 @@ var KB = [
     escalation:'Escalate to L2/IAM if re-registration fails, if sign-in logs show suspicious activity, or if the tenant policy blocks temporary access.',
     dataToGather:'Username/UPN, exact error message, time of failures (CET), whether the phone/number changed, admin-console sign-in log excerpt.',
     tools:['gws-admin','ad','intune','servicenow'] },
-  { id:'password', platform:'Account/MFA', match:['password','forgot my password','reset password','expired password','cannot log in','sign in failed'],
+  { id:'password', platform:'Account/MFA', match:['password', 'forgot my password', 'reset password', 'expired password', 'cannot login', 'sign in failed', 'forgot password', 'incorrect password', 'account locked', 'login failed', 'wrong password'],
     title:'Password reset / sign-in failure', estimate:'quick',
     l1:[
       'Verify the caller identity per the verification standard before any change.',
@@ -615,7 +621,7 @@ var KB = [
     escalation:'Escalate to L2/IAM if the account repeatedly locks (possible stale credential saved somewhere) or identity sync errors appear.',
     dataToGather:'UPN, verification details, error text, times of failed attempts (CET), devices still using the old password.',
     tools:['ad','gws-admin','servicenow'] },
-  { id:'slow', platform:'Windows', match:['slow','running slowly','lag','performance','freezing','hangs','not responding','crawling'],
+  { id:'slow', platform:'Windows', match:['slow', 'running slow', 'lag', 'performance', 'frozen', 'hang', 'not responding', 'crawling', 'very slow', 'takes forever', 'laggy', 'frozen', 'stuck', 'hang', 'running slow'],
     title:'Slow machine / performance degradation', estimate:'extended',
     l1:[
       'Open Task Manager and sort by CPU, memory and disk — identify the top process.',
@@ -633,7 +639,7 @@ var KB = [
     escalation:'Escalate to L2/Endpoint if disk SMART shows warnings, thermals are excessive, or a runaway process cannot be identified.',
     dataToGather:'Top processes screenshot, disk free space, SMART status, relevant Event Viewer entries, uptime.',
     tools:['taskmgr','powershell','sysinternals','eventviewer','crystaldiskinfo','hwmonitor','anydesk','teamviewer'] },
-  { id:'bsod', platform:'Windows', match:['bsod','blue screen','stop code','unexpected reboot','kernel power'],
+  { id:'bsod', platform:'Windows', match:['bsod', 'blue screen', 'stop code', 'unexpected reboot', 'kernel power', 'blue screen of death', 'restarts by itself', 'randomly restarts', 'critical process died', 'whea', 'page fault', 'reboot loop', 'shut down unexpectedly'],
     title:'Blue Screen of Death (BSOD) / unexpected reboot', estimate:'extended',
     l1:[
       'Record the stop code and the affected driver or module shown on screen or in the dump.',
@@ -651,7 +657,7 @@ var KB = [
     escalation:'Escalate to L2/Endpoint for recurring BSODs, dump analysis, or hardware faults — do not keep re-imaging a machine that BSODs.',
     dataToGather:'Stop code, minidump file, recent driver/Windows updates, SMART and RAM test results.',
     tools:['eventviewer','powershell','sysinternals','memtest86','crystaldiskinfo','logscan-cpp','python-log'] },
-  { id:'network', platform:'VPN/Network', match:['no internet','wi-fi','wifi','network down','cannot browse','dns','limited connectivity','ethernet','websites will not open'],
+  { id:'network', platform:'VPN/Network', match:['no internet', 'wifi', 'wifi', 'network down', 'cannot browse', 'dns', 'limited connectivity', 'ethernet', 'websites will not open', 'internet not working', 'cannot connect to wifi', 'wifi keeps disconnect', 'wifi drops', 'slow internet', 'dns error', 'no network', 'no connection', 'router', 'modem', 'ip address'],
     title:'No internet / network connectivity', estimate:'quick',
     l1:[
       'Check the physical/virtual link: is the adapter up, correct Wi-Fi SSID, cable seated?',
@@ -668,7 +674,7 @@ var KB = [
     escalation:'Escalate to L2/Network if a whole site or floor is affected, the gateway is unreachable, or tracert shows an infrastructure hop dropping.',
     dataToGather:'ipconfig /all output, ping/tracert results, whether one user or many, switch/Wi-Fi AP details.',
     tools:['ping','tracert','nslookup','netstat','wireshark','powershell','python-net'] },
-  { id:'printer', platform:'Windows', match:['printer','print','printing','spooler','offline printer','print queue'],
+  { id:'printer', platform:'Windows', match:['printer', 'print', 'printing', 'spooler', 'offline printer', 'print queue', 'wont print', 'cannot print', 'not printing', 'print job stuck', 'jam', 'toner'],
     title:'Printer offline / jobs not printing', estimate:'quick',
     l1:[
       'Check the Print Spooler service: "sc query spooler"; start it if stopped ("net start spooler").',
@@ -685,7 +691,7 @@ var KB = [
     escalation:'Escalate to L2/Print team if the print server itself is down for everyone or a driver keeps crashing the spooler.',
     dataToGather:'Printer name/IP, spooler state, queue screenshot, ping result to the device.',
     tools:['powershell','eventviewer','anydesk','teamviewer'] },
-  { id:'outlook', platform:'Microsoft 365/Email', match:['outlook','email not syncing','cannot send email','mailbox','teams','exchange','disconnected','owa'],
+  { id:'outlook', platform:'Microsoft 365/Email', match:['outlook', 'email not syncing', 'cannot send email', 'mailbox', 'teams', 'exchange', 'disconnected', 'owa', 'email down', 'cannot receive email', 'not sending', 'inbox not updating', 'teams not working', 'teams meeting', 'teams audio', 'mailbox full', 'search not working'],
     title:'Outlook / Microsoft 365 mail & Teams sync failure', estimate:'quick',
     l1:[
       'Confirm the Outlook status bar: "Trying to connect" / "Disconnected"? Check OWA in a browser to isolate client vs service.',
@@ -702,7 +708,7 @@ var KB = [
     escalation:'Escalate to L2/Messaging if the message trace shows service-side routing failures, tenant-wide impact, or license/attribute sync errors.',
     dataToGather:'Affected mailbox/UPN, exact error text, OST/profile steps tried, message trace or full mail headers.',
     tools:['powershell','eventviewer','gws-gmail','anydesk','teamviewer'] },
-  { id:'crash', platform:'Windows', match:['application crash','app crashes','software crash','stops working','closes unexpectedly','faulting module'],
+  { id:'crash', platform:'Windows', match:['application crash', 'app crash', 'software crash', 'stops working', 'closes unexpectedly', 'faulting module', 'closes by itself', 'force close', 'stopped working', 'application error', 'when i open'],
     title:'Application crash / software failure', estimate:'extended',
     l1:[
       'Note the exact error text and the faulting module from Event Viewer (Application log, Event ID 1000).',
@@ -719,7 +725,7 @@ var KB = [
     escalation:'Escalate to L2/Applications with the WER report, ProcMon trace and app logs if a clean profile and repair do not resolve it.',
     dataToGather:'App version, Event Viewer 1000/1026 entries, ProcMon trace, crash frequency and trigger.',
     tools:['eventviewer','sysinternals','powershell','anydesk','teamviewer','logscan-cpp','python-log'] },
-  { id:'mac', platform:'macOS', match:['mac','macos','macbook','finder','keychain','cannot connect on mac'],
+  { id:'mac', platform:'macOS', match:['mac', 'macos', 'macbook', 'finder', 'keychain', 'cannot connect on mac', 'imac', 'safari', 'apple'],
     title:'macOS connectivity / account issue', estimate:'quick',
     l1:[
       'Confirm the macOS version and whether the issue follows an OS update.',
@@ -736,7 +742,7 @@ var KB = [
     escalation:'Escalate to L2/Endpoint for MDM enrolment failures or persistent profile issues; include a sysdiagnose.',
     dataToGather:'macOS version, ping/DNS results, MDM compliance status, steps already tried.',
     tools:['ping','nslookup','intune','teamviewer','anydesk'] },
-  { id:'gws', platform:'Microsoft 365/Email', match:['gmail','google workspace','google admin','drive sharing','google meet','google calendar','gsuite'],
+  { id:'gws', platform:'Microsoft 365/Email', match:['gmail', 'google workspace', 'google admin', 'drive sharing', 'google meet', 'google calendar', 'gsuite', 'google drive', 'shared drive', 'calendar not syncing', 'google account'],
     title:'Google Workspace issue (Gmail / Drive / Calendar / Meet)', estimate:'quick',
     l1:[
       'Identify the exact service affected (Gmail, Drive, Calendar, Meet) and whether it is one user or many.',
@@ -753,7 +759,7 @@ var KB = [
     escalation:'Escalate to L2/Workspace Admin for routing rule changes, domain-wide DMARC actions, or admin-console policy faults.',
     dataToGather:'Full Gmail headers, affected user(s), file/folder links, Workspace status page state, times in CET.',
     tools:['gws-admin','gws-gmail','gws-drive','gws-meet','jsm'] },
-  { id:'hw', platform:'Hardware', match:['hardware','laptop','battery','overheating','fan noise','disk failure','clicking noise','no display','screen flicker','ram'],
+  { id:'hw', platform:'Hardware', match:['hardware', 'laptop', 'battery', 'overheating', 'fan noise', 'disk failure', 'clicking noise', 'no display', 'screen flicker', 'ram', 'wont turn on', 'no power', 'fan loud', 'battery not charging', 'no signal', 'keyboard not working', 'mouse not working', 'usb not working', 'hard drive', 'wont start'],
     title:'Hardware fault (power / thermal / disk / display)', estimate:'extended',
     l1:[
       'Characterise the fault: power-on? POST beeps? display? battery? noise?',
@@ -958,15 +964,44 @@ function autoTicketRef() {
 
 /* ================= ANALYSIS ENGINES ================= */
 
+function normProblemText(s) {
+  return (' ' + String(s || '').toLowerCase()
+    .replace(/[\u2019\u2018]/g, "'")
+    .replace(/'/g, '')
+    .replace(/\bwi-?fi\b/g, 'wifi')
+    .replace(/\bcan ?n[o0]t\b|\bcant\b|\bcan not\b/g, 'cannot')
+    .replace(/\bwont\b|\bwill not\b/g, 'will not')
+    .replace(/\bdoes ?n[o0]t\b|\bdoesnt\b/g, 'does not')
+    .replace(/\bis ?n[o0]t\b|\bisnt\b/g, 'is not')
+    .replace(/\blog ?-?in\b|\blogin\b|\blog ?-?on\b|\blogon\b|\bsign ?-?in\b|\bsignin\b/g, 'login')
+    .replace(/\be-?mail\b/g, 'email')
+    .replace(/\bfroze\b|\bfrozen\b|\bfreezing\b|\bfreezes\b/g, 'frozen')
+    .replace(/\bhanging\b|\bhangs\b/g, 'hang')
+    .replace(/\bcrashing\b|\bcrashes\b|\bcrashed\b/g, 'crash')
+    .replace(/\brestarts\b|\brestarting\b|\brestarted\b/g, 'restart')
+    .replace(/\bshuts down\b|\bshutting down\b/g, 'shut down')
+    .replace(/\bdisconnects\b|\bdisconnected\b|\bdisconnecting\b/g, 'disconnect')
+    .replace(/\bslowly\b/g, 'slow')
+    .replace(/[^a-z0-9. ]+/g, ' ')
+    .replace(/\s+/g, ' ')) + ' ';
+}
+
 function offlineAnalyze(problem, platform, sev) {
-  var t = (problem || '').toLowerCase();
-  var best = null, bestScore = 0;
+  var t = normProblemText(problem);
+  var scored = [];
   KB.forEach(function(entry) {
-    var score = 0;
-    entry.match.forEach(function(k) { if (t.indexOf(k) !== -1) score += (k.length > 4 ? 2 : 1); });
+    var score = 0, hits = [];
+    entry.match.forEach(function(k) {
+      var re = new RegExp('\\b' + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b');
+      if (re.test(t)) { var w = k.split(' ').length; score += w >= 2 ? 1.5 + w : 1; hits.push(k); }
+    });
     if (platform === entry.platform) score += 1;
-    if (score > bestScore) { bestScore = score; best = entry; }
+    if (score > 0) scored.push({ entry: entry, score: score, hits: hits });
   });
+  scored.sort(function(a, b) { return b.score - a.score; });
+  var best = scored.length ? scored[0].entry : null;
+  var matchedList = scored.length ? scored[0].hits.slice(0, 6) : [];
+  var alts = scored.slice(1, 4).map(function(x) { return { id: x.entry.id, title: x.entry.title }; });
   if (!best) {
     best = {
       title:'General first-line triage (' + platform + ')',
@@ -993,6 +1028,8 @@ function offlineAnalyze(problem, platform, sev) {
   if (sev === 1) estimate = 'extended';
   return {
     title: best.title,
+    matched: matchedList,
+    alts: alts,
     l1: best.l1,
     planb: best.planb,
     escalation: best.escalation,
@@ -1074,7 +1111,32 @@ function renderSolution(result) {
     : '🔍 Extended Investigation (1+ h / L2 Escalation possible)';
   document.getElementById('estimate-badge').className = 'text-[11px] rounded px-2 py-0.5 ' +
     (state.estimate === 'quick' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300');
+  var rm = document.getElementById('result-match');
+  if (result.matched && result.matched.length) {
+    rm.innerHTML = 'Matched: ' + result.matched.map(function(k) { return '<span class="text-[#e3c987]">' + esc(k) + '</span>'; }).join(' \u00b7 ');
+  } else {
+    rm.innerHTML = 'No strong keyword match \u2014 general triage shown. Add the exact error text or app name and re-analyze.';
+  }
+  if (result.alts && result.alts.length) {
+    rm.innerHTML += '<br>Not the right issue? ' + result.alts.map(function(a) {
+      return '<button onclick="forceKB(\'' + a.id + '\')" class="pill rounded px-1.5 py-0.5 mr-1 mt-1">' + esc(a.title) + '</button>';
+    }).join('');
+  }
   document.getElementById('result-engine').textContent = 'engine: ' + result.engine;
+}
+
+function forceKB(id) {
+  var e = null;
+  KB.forEach(function(x) { if (x.id === id) e = x; });
+  if (!e) return;
+  var estimate = e.estimate; if (state.sev === 1) estimate = 'extended';
+  var r = { title: e.title, l1: e.l1, planb: e.planb, escalation: e.escalation, dataToGather: e.dataToGather, estimate: estimate, tools: recommendToolkit(e.match.join(' ') + ' ' + e.title, state.platform), engine: 'offline rule-based engine \u00b7 manually selected', matched: [], alts: [] };
+  state.l1 = r.l1; state.planb = r.planb; state.escalation = r.escalation || '';
+  state.dataToGather = r.dataToGather || ''; state.estimate = r.estimate || 'quick';
+  state.tools = r.tools; state.usedTools = {};
+  state.tools.forEach(function(t) { state.usedTools[t] = true; });
+  state.slaStart = null;
+  renderSolution(r); renderToolkit(); renderWorkNote(); startSlaTimer();
 }
 
 /* ================= TOOLKIT PANEL ================= */
@@ -2191,7 +2253,126 @@ var LESSONS = [
       'Same root cause 3+ times = design gap → problem management, not another quick fix.',
       'Close the loop with the reporter: clients forgive outages, not silence.'],
     pit:['Escalating without stating what was already tried — L3 repeats your work.','Blame-first RCAs that teach people to hide information.'],
-    tip:'A great escalation answers "what would YOU need to proceed?" before L3 has to ask.' }
+    tip:'A great escalation answers "what would YOU need to proceed?" before L3 has to ask.' },
+
+  { id:'cs-intake', lv:3, title:'Client Intake: Opening a Ticket the Right Way', mins:6,
+    sum:'The first five minutes decide the whole ticket: identity, anchors, impact, and expectations.',
+    steps:[
+      'Greet by name and confirm who you are speaking with. For ANY account change, verify identity out of band using the number in company records — never the contact details offered in the chat or email itself.',
+      'Capture the four anchors: WHO is affected (one user or a team), WHAT exactly fails (exact error text), WHEN it started and whether it ever worked, WHAT changed (updates, new hardware, password change, office move).',
+      'Ask impact in business terms: what work is blocked, what deadline is at risk, what workaround is in use — this sets the Sev level honestly instead of emotionally.',
+      'Restate the issue in one sentence and get an explicit yes — this single habit prevents most mis-triage.',
+      'Set expectations before touching anything: what you will check first, roughly how long, and exactly when the next update lands (CET/GMT).',
+      'Log the intake verbatim in the ticket — future you, L2, and the auditors will all rely on those original words.'],
+    pit:['Fixing silently while the client waits with no update — silence reads as abandonment.','Accepting "it does not work" as the issue description instead of asking for the exact error and when it appears.'],
+    tip:'A ticket opened properly is half-solved: WHO, WHAT, WHEN, WHAT CHANGED, and business impact, captured verbatim.' },
+
+  { id:'cs-listen', lv:3, title:'Active Listening & Reproducing the Fault', mins:6,
+    sum:'Hear the whole story, mirror it back, then reproduce it yourself — evidence beats assumptions.',
+    steps:[
+      'Let the client finish completely before you speak; interruptions lose detail and rapport at the same time.',
+      'Paraphrase and confirm: "So Outlook hangs when opening attachments since Monday, and webmail still works — is that right?"',
+      'Reproduce where safe: same application, same action, same file type. Your own result is evidence, not a guess.',
+      'Isolate one variable at a time: different user profile? different machine? different network? web client vs desktop?',
+      'Ask for the exact error text or a screenshot — "it just fails" is not diagnosable, "error 0x80070005 when clicking Send" is.',
+      'Record negative results too: "safe mode also fails" eliminates half the candidate causes instantly.'],
+    pit:['Assuming the client means what you would mean by the same words — "not working" has fifty meanings.','Changing two things at once; you will never know which one fixed or broke it.'],
+    tip:'One variable per test, and write down the result of every test — including the clean ones.' },
+
+  { id:'cs-docs', lv:3, title:'Ticket Documentation L2 Actually Thanks You For', mins:5,
+    sum:'Write for an engineer who has never seen this client: timeline, commands, outcomes, evidence.',
+    steps:[
+      'Open with the essentials in one block: ticket ref, Sev, platform, OS, and a one-line symptom summary.',
+      'Use timeline format over prose: 13:02 reported · 13:05 identity verified · 13:10 ipconfig /all run — result normal.',
+      'Every step records action + exact command + outcome: "Ran sfc /scannow — completed, no integrity violations found."',
+      'Attach evidence: screenshots, event IDs, and error text verbatim inside quotation marks.',
+      'Keep subjective client statements verbatim ("it feels slower since Friday") — never translate them into your own assumption.',
+      'End every update with the next action and its owner: "Awaiting L2 review — next client update by 16:00 CET."'],
+    pit:['Writing "tried everything, escalated" — that sentence costs L2 an hour of repeated work.','Documenting from memory hours after the fact instead of as you go.'],
+    tip:'The standard: another engineer could take over this ticket mid-flight from your notes alone, without calling you.' },
+
+  { id:'cs-expect', lv:3, title:'SLA Communication & Managing Expectations', mins:6,
+    sum:'Response SLAs are met with communication, not resolution — update early, update in their timezone.',
+    steps:[
+      'Acknowledge inside the Sev response window even with no fix yet — response time is measured, resolution time is not.',
+      'Never promise a fix time. Promise an update time in the timezone of the client (CET/GMT) and keep it without exception.',
+      'Deliver bad news early: the moment you see L2 territory, say so — at minute five, not hour three.',
+      'Structure every update the same way: what we found, what we are doing, what we need from you, next update at HH:MM.',
+      'Under-promise and over-deliver: quote 30 minutes and deliver in 20, never the reverse.',
+      'If the SLA is at risk, flag it internally BEFORE the breach and reset the expectation of the client with the honest reason.'],
+    pit:['Going quiet because you are deep in troubleshooting — the client experiences silence as neglect.','Promising "five minutes" you do not control; one broken promise outweighs ten kept ones.'],
+    tip:'Clients rate support on communication quality as much as fix speed — a well-updated slow fix scores higher than a silent fast one.' },
+
+  { id:'cs-deesc', lv:3, title:'De-escalating a Frustrated Client', mins:6,
+    sum:'The LAST framework: Listen, Apologise, Solve or state the plan, Thank — and never argue fault.',
+    steps:[
+      'Apply LAST: Listen fully, Apologise sincerely for the impact (not an admission of fault), Solve or state the concrete plan, Thank them for their patience and details.',
+      'Let them vent once, completely. The second repetition is your cue to take control with a summary and a plan.',
+      'Never argue fault, never blame the client, and never blame another team by name — all three end cooperation.',
+      'Use impact language: "I understand the payroll run is due at 15:00 — here is what we do in the next ten minutes."',
+      'Offer one concrete next step with a time, however small — it converts anger into waiting-with-confidence.',
+      'If they demand a manager, arrange it professionally and document the request; escalate the ticket, never the emotion.'],
+    pit:['Matching their tone or defending yourself — you can win the argument and lose the client.','Repeated apologies with no plan; it reads as incompetence, not courtesy.'],
+    tip:'An angry client who receives an apology, a plan, and two kept promises usually becomes your strongest reference.' },
+
+  { id:'cs-remote', lv:3, title:'Remote Sessions: Etiquette, Safety & GDPR', mins:6,
+    sum:'Consent first, narrate everything, touch nothing outside scope, disconnect when done.',
+    steps:[
+      'Ask consent and explain what you will do before connecting; never move the mouse without announcing it.',
+      'Verify the person at the other end matches the ticket requester before any account-related work.',
+      'Narrate continuously: "I am opening Device Manager now to check the network adapter" — silence on a live session feels invasive.',
+      'Never ask for or type a password of the client into a session; password work goes through verified reset channels only.',
+      'Browse nothing outside the scope of the issue — GDPR and client trust both live exactly here.',
+      'Close cleanly: state every change made, confirm resolution with the client, end the session, and log what was done.'],
+    pit:['Leaving unattended access enabled after the fix.','Taking "while you are there" requests without logging them as separate tickets.'],
+    tip:'Announce every action, change nothing undocumented, disconnect the moment the work is complete.' },
+
+  { id:'cs-escalate', lv:3, title:'The Perfect L2 Escalation Handoff', mins:6,
+    sum:'Escalate on criteria with an evidence bundle and a hypothesis — never a hot potato.',
+    steps:[
+      'Escalate on defined criteria (permissions you lack, server-side faults, hardware, security), never on frustration.',
+      'Hand over the bundle: exact error verbatim, reproduction steps, environment (OS, build, network), everything tried WITH results, business impact, and the SLA clock state.',
+      'State your hypothesis plus evidence for and against it — L2 then confirms in minutes instead of restarting the investigation.',
+      'Say what you need: "requires mailbox delegation rights I do not hold" is actionable; "please help" is not.',
+      'Update the client BEFORE escalating — they should hear about the handoff from you, with the next update time.',
+      'Remain owner of communication: escalation transfers the work, never the client relationship.'],
+    pit:['Escalating by ticket bump with a one-liner — the queue eats it.','Escalating to dodge a difficult client; L2 teams notice those patterns quickly.'],
+    tip:'Escalation quality is your professional signature: hand over a half-solved case, not a hot potato.' },
+
+  { id:'cs-close', lv:3, title:'Verification, Closure & Prevention', mins:5,
+    sum:'Close on client confirmation, sweep for second symptoms, and leave a note people actually read.',
+    steps:[
+      'Never close on your own test alone — the client verifies in their real workflow: "please open the report again now."',
+      'Ask explicitly: "Is anything else affected by this?" — it catches the second symptom waiting silently in the wings.',
+      'Write the closure note as one readable paragraph: symptom, root cause, fix applied, time taken.',
+      'Tag preventable causes: if this can recur, raise a knowledge-base article or a problem-management ticket.',
+      'Offer the safety net: "If it returns, reply to this ticket and it comes straight back to us with full history attached."'],
+    pit:['Closing while the client is still testing — reopen rates destroy both metrics and trust.','Fixing the symptom and leaving the cause: the same ticket returns next week as a Sev 2.'],
+    tip:'The closure note is marketing: it is the one artefact the client and their manager actually read.' },
+
+  { id:'cs-root', lv:3, title:'Root-Cause Thinking: From L1 Patch to L2 Insight', mins:7,
+    sum:'Every fix answers one question: did I remove the cause, or only silence the symptom?',
+    steps:[
+      'After every fix ask: the reboot cured it — but what made it sick? That question is the bridge from L1 to L2.',
+      'Run 5 Whys on the chain: printer failed → queue stuck → spooler corrupt → driver updated Monday → no driver-staging policy. That final line is the real fix.',
+      'Correlate with change: patch Tuesday, new software, an office move, a password rotation — faults love recent change.',
+      'Recognise patterns: three identical tickets this week are one incident with three reporters — raise it, do not fix it three times.',
+      'Separate incident (one-off) from problem (recurring cause): L1 reports the pattern, problem management owns the cure.',
+      'Feed findings back into the KB — your note saves the next engineer twenty minutes and the next client a Sev upgrade.'],
+    pit:['Celebrating the workaround as resolution without logging the underlying cause.','Investigating with the verdict already chosen ("it is always Outlook") — evidence first, conclusion second.'],
+    tip:'Every L1 ticket contains a free L2 lesson — extract the root-cause line before you close.' },
+
+  { id:'cs-security', lv:3, title:'Security-First Client Support', mins:7,
+    sum:'You are the human firewall: verify identity out of band, spot the trifecta, handle data minimally.',
+    steps:[
+      'Verify identity out of band for ANY account change: call the number in company records — never the one offered in the chat or email requesting the change.',
+      'Treat urgency + authority + secrecy ("the CEO needs it now, tell no one") as the social-engineering trifecta: verify first, apologise for the delay after.',
+      'Practise least privilege: request elevated access through approval, use it for the task, let it expire.',
+      'Never share, reuse, or write down credentials — no client, manager, or auditor ever needs your password.',
+      'Handle client data minimally: view only what the ticket requires, and keep unrelated personal data out of screenshots (GDPR).',
+      'Report suspected phishing or social engineering immediately — a false alarm costs minutes, a missed one can cost the company.'],
+    pit:['Resetting MFA or a password because an email looked legitimate.','Discussing the ticket of one user with a different caller — even a manager — without verification.'],
+    tip:'Every identity check you perform is an attack that failed. Verify like it is routine, because it is.' }
 ];
 
 var EXAM_BANK = [
@@ -2228,7 +2409,16 @@ var EXAM_BANK = [
   { lv:2, q:'The strongest L2 escalation package contains…', o:['A screenshot of the error','Timeline + scope + tests already performed + hypothesis + what you need','Just the ticket number','A promise to fix it later'], a:1, why:'Evidence, ruled-out items, and a clear ask let L3 act immediately without repeating L1 work.' },
   { lv:2, q:'Invoke-Command to SRV01 fails with WinRM errors. Check first?', o:['Printer drivers','WinRM service + firewall on 5985 and TrustedHosts','The DNS of the print server','The user account type'], a:1, why:'Remoting needs WinRM running, the firewall rule, and correct TrustedHosts for non-domain scenarios.' },
   { lv:2, q:'DMARC with policy p=reject and failing alignment results in…', o:['Mail delivered to junk','The message is rejected','The message is delayed 24h','Nothing — DMARC is informational only'], a:1, why:'p=reject instructs receivers to reject unaligned mail — alignment failures become hard bounces.' },
-  { lv:2, q:'Frequent unexpected shutdowns (event 41/6008) with NO stop codes. Prime suspect?', o:['A bad font','Thermal/power issues — check temperatures and PSU','Office installation','The browser cache'], a:1, why:'Hard shutdowns without BSOD are usually thermal or power — HWMonitor temps and PSU checks come first.' }
+  { lv:2, q:'Frequent unexpected shutdowns (event 41/6008) with NO stop codes. Prime suspect?', o:['A bad font','Thermal/power issues — check temperatures and PSU','Office installation','The browser cache'], a:1, why:'Hard shutdowns without BSOD are usually thermal or power — HWMonitor temps and PSU checks come first.' },
+
+  { lv:3, q:'A client opens with "everything is broken" and gives no details. Best first move?', o:['Ask which browser they use','Capture the four anchors: who, what exactly, since when, what changed','Restart the machine remotely','Assign Sev 1 immediately'], a:1, why:'Scope and specificity first: the four anchors turn a vague complaint into a diagnosable ticket.' },
+  { lv:3, q:'You have no fix 40 minutes into a Sev 2 with a 30-minute update SLA. Correct action?', o:['Wait until you have good news','Send a structured update now: findings, plan, next update time in CET','Close and reopen the ticket to reset the clock','Tell the client the issue is fixed'], a:1, why:'Response and update SLAs are met by communication, not resolution — update now with findings and a next-update time.' },
+  { lv:3, q:'Mid-call, the client starts shouting about a third failure this week. Best de-escalation opening?', o:['Match their urgency and call a manager too','Let them finish, apologise for the impact, then give one concrete next step with a time','Explain that the fault lies with another team','End the call and reply by email instead'], a:1, why:'LAST: listen fully, apologise for impact, present a plan with a time — never argue fault in the heat of the call.' },
+  { lv:3, q:'Which escalation handoff gives L2 the fastest path?', o:['A ticket bump reading "still broken, please help"','Exact error verbatim, repro steps, environment, everything tried with results, and your hypothesis','A screenshot of the original complaint only','A phone call with no written notes'], a:1, why:'An evidence bundle plus a hypothesis lets L2 confirm instead of restarting the investigation.' },
+  { lv:3, q:'An "urgent" email from the CEO asks you to reset an MFA device and says to keep it confidential. First action?', o:['Reset it — the CEO outranks policy','Reply asking for email confirmation','Verify the request out of band using the number in company records','Forward it to the whole IT team'], a:2, why:'Urgency + authority + secrecy is the social-engineering trifecta: verify out of band before any credential action.' },
+  { lv:3, q:'The fix works on your test machine. When do you close the ticket?', o:['Immediately — your test is proof','After the client confirms in their own workflow and confirms nothing else is affected','After the SLA expires','Once you have rebooted the server'], a:1, why:'Closure requires client verification in their real workflow plus an "anything else affected?" sweep.' },
+  { lv:3, q:'Third identical printer-jam ticket this week from different users. What does a senior analyst raise?', o:['Nothing — just three separate quick fixes','A problem-management ticket: three incidents point to one recurring root cause','A Sev 1 outage declaration','A training session for the users'], a:1, why:'Repeated identical incidents mean one underlying problem; incident handling alone never removes the cause.' },
+  { lv:3, q:'During a remote session the client offers to type their password for you. Correct response?', o:['Accept — it saves time','Accept but change it afterwards','Decline: passwords never enter sessions; use verified reset channels','Ask them to paste it in the chat instead'], a:2, why:'Credentials never enter chats or remote sessions; password work goes through verified reset channels only.' }
 ];
 
 
@@ -2357,7 +2547,49 @@ var SCENARIOS = [
           { t:'Close all three separately with "fixed after restart".', ok:false, fb:'A false narrative hides the real cause and guarantees a fourth ticket next month.' },
           { t:'Nothing more — the manager stopped complaining.', ok:false, fb:'Silence is not resolution: without the problem record, the next policy push recreates the outage.' } ] }
     ],
-    debrief:'Correlated "slow" reports = shared cause until proven otherwise. Measure one machine, name the saturated resource, and route policy-level causes to their owners with evidence. Escalation criteria: any performance change tied to a recent patch/policy rollout goes to change management with your timeline.' }
+    debrief:'Correlated "slow" reports = shared cause until proven otherwise. Measure one machine, name the saturated resource, and route policy-level causes to their owners with evidence. Escalation criteria: any performance change tied to a recent patch/policy rollout goes to change management with your timeline.' },
+
+  { id:'sc-angry', title:'The Third Call — Furious Client, Recurring Printer Fault', sev:'Sev 3 · Windows (recurring)',
+    brief:'A finance manager calls, visibly angry: "This printer has failed three times this week. I have payroll printing in 20 minutes. Your team never fixes anything properly."',
+    steps:[
+      { msg:'Client: "I do not want apologies, I want it WORKING. Now." How do you open?',
+        opts:[
+          { t:'Listen once fully, apologise for the payroll impact specifically, then commit to one timed step: "Give me two minutes to clear the queue remotely — my next update is at 10:42."', ok:true, fb:'Correct: the vent is heard once, the apology targets the real impact, and a timed micro-commitment converts anger into confident waiting.' },
+          { t:'Defend the team: "We already fixed it twice — someone must be jamming it."', ok:false, fb:'Blame ends cooperation instantly — and you have no evidence yet of who or what jams it.' },
+          { t:'Escalate straight to your manager while she is still on the line.', ok:false, fb:'Passing emotion upward without a plan reads as abandonment; handle the ticket, arrange a manager only if she insists.' } ] },
+      { msg:'You clear three stuck payroll jobs and restart the spooler — printing resumes. What now?',
+        opts:[
+          { t:'Have her print one page herself and confirm, then ask whether anything else is affected before any closure talk.', ok:true, fb:'Right: client verification in her own workflow plus the "anything else?" sweep is the closure standard.' },
+          { t:'Close the ticket immediately — the spooler is running, job done.', ok:false, fb:'She has not verified, and a silent second symptom will reopen this as a Sev 2 tomorrow.' },
+          { t:'Offer to print the payroll batch for her from your desk.', ok:false, fb:'Printing payroll documents outside ticket scope is a data-handling breach, not service.' } ] },
+      { msg:'She calms down and asks: "Why does this keep happening?" Best senior answer?',
+        opts:[
+          { t:'Show the pattern: three jams since Monday driver update — propose removing the staged driver and raising a problem ticket so it stops recurring.', ok:true, fb:'Exactly the L1-to-L2 mindset: correlate with change, remove the cause, and raise problem management instead of patching forever.' },
+          { t:'Tell her the printers are old and the budget decision is above you.', ok:false, fb:'Possibly true, but you hold concrete evidence (the driver change) — lead with that, not with resignation.' },
+          { t:'Say it will not happen again and close.', ok:false, fb:'An unverified promise — and the pattern in front of you says otherwise.' } ] }
+    ],
+    debrief:'De-escalation is a sequence, not a script: hear the impact, apologise once with meaning, commit to a timed step, verify in her workflow, then convert the recurrence into root-cause action. Escalation criteria: payroll deadline at risk → Sev 2; signs of a wider spooler fault on the print server → L2 immediately.' },
+
+  { id:'sc-phish', title:'The Urgent CEO Request — Verify or Be Social-Engineered', sev:'Sev 2 · Account/Security',
+    brief:'An email marked URGENT, apparently from the CEO: "In a meeting, phone dying. My MFA is broken and I need it reset NOW — please do not email me about this, board confidentiality." You have 15 minutes before the next meeting named in the mail.',
+    steps:[
+      { msg:'The request carries urgency, authority, and secrecy. Your first move?',
+        opts:[
+          { t:'Do not act on the email: verify out of band using the number listed in company records — call or walk over.', ok:true, fb:'Correct: urgency + authority + secrecy is the social-engineering trifecta; only out-of-band verification decides.' },
+          { t:'Reset the MFA — it is the CEO, and refusing could cost you your job.', ok:false, fb:'This is exactly the pressure attackers count on; a real CEO is verified in one minute, an attacker gets nothing.' },
+          { t:'Reply to the email asking "is this really you?"', ok:false, fb:'The attacker controls that inbox — the confirmation will come back enthusiastically.' } ] },
+      { msg:'You call the real CEO: no request was made. What now?',
+        opts:[
+          { t:'Do not reply; report to security as active phishing with headers preserved, and ask the mail team to check for other recipients.', ok:true, fb:'Right: preserve evidence, alert the defenders, let them hunt — replying only tips off the attacker.' },
+          { t:'Delete the email and move on quietly.', ok:false, fb:'That destroys evidence and leaves every colleague a target — the attacker simply retries.' },
+          { t:'Reply to tell the sender they have been caught.', ok:false, fb:'You burn the detection advantage: attackers who know they are seen move faster or erase traces.' } ] },
+      { msg:'Security confirms three staff received the same mail and one already clicked. Your role as the reporting L1?',
+        opts:[
+          { t:'Write the timeline ticket: who received what, when, who clicked, actions taken — and recommend a refresher warning to all staff.', ok:true, fb:'Documentation turns one lucky catch into organisational defence; the timeline is what incident response runs on.' },
+          { t:'Nothing — security owns it now.', ok:false, fb:'Handing off the work is right; dropping the documentation is not. Your intake evidence started the case.' },
+          { t:'Email all staff yourself warning about the CEO impersonation.', ok:false, fb:'Well-meant, but staff-wide mails during an active incident are the call of the security team — you may spread confusion or tip the attacker.' } ] }
+    ],
+    debrief:'Out-of-band verification is the one habit that defeats social engineering: urgency, authority and secrecy are signals to verify, not to comply. Escalation criteria: any credential action actually performed → Sev 1 security incident immediately, with the full timeline attached.' }
 ];
 
 /* ---------- state ---------- */
@@ -2375,6 +2607,7 @@ function learnTab(mode, btn) {
   if (btn) btn.classList.add('on');
   document.getElementById('learn-body').innerHTML =
     mode === 'l1' ? renderLearnList(1) : mode === 'l2' ? renderLearnList(2) :
+    mode === 'client' ? renderLearnList(3) :
     mode === 'exam' ? renderExamIntro() : renderRpList();
 }
 
@@ -2433,6 +2666,7 @@ function renderExamIntro() {
     '<button onclick="startExam(0)" class="btn-gold rounded-lg px-3 py-1.5 text-xs">All levels</button>' +
     '<button onclick="startExam(1)" class="btn-gold rounded-lg px-3 py-1.5 text-xs">L1 only</button>' +
     '<button onclick="startExam(2)" class="btn-gold rounded-lg px-3 py-1.5 text-xs">L2 only</button>' +
+    '<button onclick="startExam(3)" class="btn-gold rounded-lg px-3 py-1.5 text-xs">Client only</button>' +
     '</div><div id="exam-area"></div>';
 }
 
