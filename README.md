@@ -1,72 +1,90 @@
 # LearnTechSupport - Interactive IT Troubleshooting Academy
 
-LearnTechSupport is a Java-based training application that turns IT support education into hands-on practice. Students work inside a simulated Windows workstation, run realistic diagnostic commands, fix simulated faults and file professional support tickets. The Mistral AI tutor acts as a senior IT engineer, while the built-in simulation engine remains the single source of truth for the lab state.
+LearnTechSupport turns IT support education into hands-on practice, and then turns that practice into a faster real job for L1/L2 technicians and the IT desk.
 
-> Safety: this is a pure simulation. Nothing is executed against your real operating system. Destructive commands only affect the virtual lab machine.
+Three parts:
 
-## Features (MVP)
+1. **Training simulator (Java)** - students fix simulated faults on a virtual Windows workstation, guided and graded by the Mistral AI tutor.
+2. **Automation toolkit (Python)** - a safe, local CLI that gives working technicians the proven solution for any problem, triages tickets, runs workflow runbooks, checks machines and writes plain-language client emails.
+3. **logscan (C++)** - a fast, dependency-free log triage tool for spotting error patterns in seconds.
 
-- Simulated Windows workstation with a stateful command prompt
-- Working commands: ipconfig (/all, /release, /renew, /flushdns), ping, nslookup, tracert, hostname, whoami, systeminfo, tasklist, taskkill, sfc /scannow, DISM, net start / net stop, sc query, netsh (address and DNS configuration) and printer management
-- 5 seeded scenarios across L1 and L2 (network, printing, system performance), with a library designed to grow to 100+ scenarios (40 L1, 40 L2, 20 enterprise)
-- Two training modes: Learning (guided, AI explanations) and Challenge (independent work, 2 hints max, efficiency scoring)
-- Ticket submission with automated quality checks
-- Mistral AI tutor: contextual hints, per-command explanations and ticket review (falls back to built-in hints when no API key is configured)
-- Session reports: root cause accuracy, commands used, mistakes, time taken, ticket quality and recommended lessons
-- Learning progress persisted to progress.json
+> Safety: everything here is either a pure simulation or strictly read-only diagnostics. Nothing is executed against a real operating system in the training labs, and the toolkit never changes settings.
 
-## Requirements
+## The solution library: every problem, the easy fix, and how to explain it
 
-- JDK 17 or newer
-- Maven 3.8+
-- Optional: a Mistral API key for the AI tutor
+[data/solutions.json](data/solutions.json) is the heart of the toolkit: 24 proven solutions across network, printing, accounts, security, Windows, email, VPN, file services and enterprise incidents. Every entry contains:
 
-## Build and run
+- Symptoms and quick checks - recognize the problem fast
+- Possible root causes - know where to look
+- Resolution steps with exact commands and expected results - solve it easily, in order
+- Verification - know it is really fixed before you close
+- A plain-language `client_explanation` - make the client understand what happened
+- `escalate_if` rules - know when to hand it to L2 instead of burning hours
+
+## Quick start
+
+### Training simulator (Java 17 + Maven)
 
 ```
 mvn package
 java -jar target/learntechsupport-0.1.0.jar
 ```
 
-To enable the Mistral AI tutor:
+### Automation toolkit (Python 3.8+, no dependencies)
 
 ```
-export MISTRAL_API_KEY=your_key_here      # Linux / macOS
-setx MISTRAL_API_KEY your_key_here        # Windows (open a new terminal afterwards)
+cd automation
+python -m itsupport_kit kb search printer offline
+python -m itsupport_kit kb show PRN-001
+python -m itsupport_kit client PRN-001
+python -m itsupport_kit triage
+python -m itsupport_kit runbook l1-morning
+python -m itsupport_kit healthcheck
 ```
 
-You can also choose a different model with the MISTRAL_MODEL environment variable (default: mistral-small-latest).
+### logscan (C++17 + CMake)
 
-## How a lab works
+```
+cmake -S cpp -B cpp/build
+cmake --build cpp/build
+cpp/build/logscan data/logs/sample_system.log
+```
 
-1. Pick a scenario and a mode. You receive the customer complaint.
-2. Investigate with the simulated tools. Command outputs are generated from the live simulation state, not from canned text.
-3. Commands change the simulated state (renew a lease, flush DNS, kill a process, start a service, reconfigure the network).
-4. Verify the fix, then type TICKET and write it up professionally.
-5. You get a scored report and AI feedback. Mistral analyzes your decisions; the engine validates whether your actions actually worked.
+## Workflow automation for the IT desk
+
+- [Workflow runbooks](docs/RUNBOOKS.md): the L1 morning checks, the standard ticket loop, the L2 escalation path, onboarding/offboarding and the monthly patch cycle, with an escalation matrix (P1-P4).
+- [Client communication playbook](docs/CLIENT_COMMUNICATION.md): five rules for making clients understand, plus templates for acknowledgment, outage updates, resolution and phishing incidents.
+
+## Mistral AI integration
+
+Set the environment variable MISTRAL_API_KEY to enable:
+
+- The AI tutor in the Java simulator: contextual hints, explanations of command output and ticket review
+- AI-drafted client emails in the Python toolkit (`client` and `draft` commands), personalized to the situation
+
+Without a key, both parts fall back to built-in hints and templates and remain fully usable.
 
 ## Architecture
 
-| Layer | Package | Responsibility |
+| Layer | Location | Responsibility |
 | --- | --- | --- |
-| Frontend UI | com.learntech.ui | Console interface, menus, session loop |
-| Simulation engine | com.learntech.engine | Owns the system state, connectivity model, DNS records |
-| Scenario database | com.learntech.scenarios | Complaints, initial states, hints, resolution checks |
-| Command parser | com.learntech.commands | Parses input, produces realistic output, applies changes |
-| System state manager | com.learntech.model | Simulated adapter, DNS cache, processes, services, printers |
-| Mistral AI tutor | com.learntech.ai | Structured context, hints, explanations, ticket review |
-| Assessment engine | com.learntech.assessment | Scoring, mistake detection, session reports |
-| Progress database | com.learntech.progress | JSON persistence of scores and attempts |
-
-## Adding scenarios
-
-Extend com.learntech.scenarios.Scenario and register the class in ScenarioLibrary.all(). A scenario defines the customer complaint, the initial simulated state, the root cause keywords, progressive hints, the resolution explanation and the isResolved(state) check used to validate the fix.
+| Frontend UI | com.learntech.ui (Java) | Console interface, menus, session loop |
+| Simulation engine | com.learntech.engine (Java) | Owns the system state, connectivity model, DNS records |
+| Scenario database | com.learntech.scenarios (Java) | Complaints, initial states, hints, resolution checks |
+| Command parser | com.learntech.commands (Java) | Parses input, produces realistic output, applies changes |
+| System state manager | com.learntech.model (Java) | Simulated adapter, DNS cache, processes, services, printers |
+| Mistral AI tutor | com.learntech.ai (Java) | Structured context, hints, explanations, ticket review |
+| Assessment engine | com.learntech.assessment (Java) | Scoring, mistake detection, session reports |
+| Progress database | com.learntech.progress (Java) | JSON persistence of scores and attempts |
+| Solution library | data/solutions.json | 24 problems with fixes, verification and client explanations |
+| Knowledge base + triage | automation/itsupport_kit (Python) | Search, ticket triage, runbooks, healthchecks, email drafting |
+| Log triage | cpp/src/logscan.cpp | Fast severity classification and error pattern grouping |
 
 ## Roadmap
 
-- Grow the library to 100+ scenarios (40 L1, 40 L2, 20 enterprise)
+- Grow the scenario library to 100+ (40 L1, 40 L2, 20 enterprise)
+- Grow the solution library with one entry per recurring ticket type
 - Virtual workstation GUI: Task Manager, Device Manager, Event Viewer, File Explorer, Active Directory simulator
-- More failure domains: VPN, permissions, account lockouts, startup failures
 - Adaptive difficulty driven by Mistral performance analysis
 
 ## License

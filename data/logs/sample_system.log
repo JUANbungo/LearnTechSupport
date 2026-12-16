@@ -1,0 +1,26 @@
+2026-12-16 06:02:11 INFO  [backup] Nightly backup job 118 completed successfully (2,142 files)
+2026-12-16 06:02:44 INFO  [backup] Verification of backup set 118 passed
+2026-12-16 06:14:02 WARN  [print] Spooler queue on PRINTSVR01 exceeded 50 jobs
+2026-12-16 06:14:40 INFO  [print] Queue drained to 12 jobs
+2026-12-16 06:31:45 ERROR [auth] Kerberos pre-auth failed for user jsmith attempt 3 (0x18)
+2026-12-16 06:31:52 ERROR [auth] Kerberos pre-auth failed for user jsmith attempt 4 (0x18)
+2026-12-16 06:32:01 ERROR [auth] Kerberos pre-auth failed for user jsmith attempt 5 (0x18)
+2026-12-16 06:32:10 WARN  [auth] Account jsmith locked after repeated failures
+2026-12-16 06:45:00 INFO  [system] Scheduled maintenance window closed
+2026-12-16 07:05:09 CRITICAL [net] Uplink switch SW-CORE-01 stopped responding to heartbeat
+2026-12-16 07:05:40 INFO  [net] Redundant uplink SW-CORE-02 took over routing
+2026-12-16 07:06:15 WARN  [net] Route flap detected on VLAN 20
+2026-12-16 07:12:33 ERROR [disk] Disk W:\ latency above 500 ms for 60 seconds
+2026-12-16 07:13:05 ERROR [disk] Disk W:\ latency above 500 ms for 120 seconds
+2026-12-16 07:13:40 WARN  [disk] Disk W:\ SMART attribute 197 pending sectors = 4
+2026-12-16 07:20:00 INFO  [net] SW-CORE-01 heartbeat restored after 15 minutes
+2026-12-16 07:20:12 INFO  [net] Routing returned to primary uplink SW-CORE-01
+2026-12-16 08:02:19 INFO  [update] Monthly patch ring 2 deployment started
+2026-12-16 08:41:53 ERROR [update] Update KB5041585 failed on HOST-207 with 0x800f0922
+2026-12-16 08:42:10 ERROR [update] Update KB5041585 failed on HOST-214 with 0x800f0922
+2026-12-16 08:42:31 WARN  [update] Ring 2 failure rate 8% exceeds 5% threshold
+2026-12-16 09:00:00 INFO  [system] Morning checks completed by L1 shift
+2026-12-16 09:15:47 ERROR [mail] SMTP queue on MAIL01 grew to 1,200 messages
+2026-12-16 09:16:30 ERROR [mail] SMTP queue on MAIL01 grew to 1,900 messages
+2026-12-16 09:17:05 WARN  [mail] Outbound connector retry interval extended
+2026-12-16 09:26:12 INFO  [mail] Queue drained after gateway rule fix
