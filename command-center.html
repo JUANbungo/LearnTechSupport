@@ -1882,7 +1882,7 @@ function spyScroll() {
   var current = SPY_SECTIONS[0];
   SPY_SECTIONS.forEach(function(id) {
     var el = document.getElementById(id);
-    if (el && el.getBoundingClientRect().top <= 140) current = id;
+    if (el && el.offsetHeight > 0 && el.getBoundingClientRect().top <= 140) current = id;
   });
   document.querySelectorAll('.sb-link[data-sec]').forEach(function(a) {
     a.classList.toggle('active', a.dataset.sec === current);
@@ -1890,6 +1890,14 @@ function spyScroll() {
 }
 window.addEventListener('scroll', spyScroll, { passive:true });
 window.addEventListener('resize', layoutSidebar);
+(function() {
+  var locked = false, t;
+  window.addEventListener('scroll', function() {
+    if (!locked) { locked = true; document.body.style.pointerEvents = 'none'; }
+    clearTimeout(t);
+    t = setTimeout(function() { document.body.style.pointerEvents = ''; locked = false; }, 120);
+  }, { passive:true });
+})();
 
 /* ================= QUICK TICKET PRESETS ================= */
 
