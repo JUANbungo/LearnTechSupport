@@ -138,6 +138,17 @@ tailwind.config = {
       <p class="text-[11px] text-slate-500 mb-3">Auto-selected from the issue. Tick the tools you actually used — they are injected into the Plan B / L2 Escalation Handoff and the Internal Work Note.</p>
       <div id="toolkit-panel" class="space-y-3"></div>
     </div>
+
+    <!-- CLIENT PITCH SCRIPT (REMOTE INTERVIEWS & DISCOVERY CALLS) -->
+    <div class="card rounded-xl p-4">
+      <div class="flex flex-wrap items-center gap-2 mb-2">
+        <h2 class="font-bold text-sm text-sky-300">CLIENT PITCH SCRIPT (Remote Interviews &amp; Discovery Calls)</h2>
+        <button onclick="generatePitch()" class="ml-auto bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold rounded-lg px-3 py-1.5 text-xs">🎙 Generate Script</button>
+        <button onclick="copyPitch()" class="pill rounded-lg px-3 py-1.5 text-xs hover:border-sky-500">📋 Copy Script</button>
+      </div>
+      <p class="text-[11px] text-slate-500 mb-2">Word-for-word script for live calls: opening, identity verification, discovery questions, remote-session pitch (uses the dropdown tool), SLA expectations and closing — tailored to the active ticket.</p>
+      <textarea id="pitch-output" readonly rows="16" class="w-full rounded-lg p-2 text-sm font-mono" placeholder="Click Generate Script — it uses the current ticket, severity and remote tool."></textarea>
+    </div>
   </section>
 
   <!-- ============ RIGHT COLUMN: EMAIL + WORK NOTE ============ -->
@@ -851,6 +862,67 @@ function copyCliCommands() {
   toast('Diagnostic CLI commands copied');
 }
 
+/* ================= CLIENT-FRIENDLY COMMAND EXPLAINER ================= */
+
+var COMMAND_EXPLAINS = [
+  { key:'ipconfig /all', phrase:'ipconfig /all', plain:'a full read-out of the computer network settings — its address, the network doorway it uses, and the servers that translate website names' },
+  { key:'ipconfig', phrase:'ipconfig', plain:'a read-out of the computer network settings — the address it was given and how it is connected' },
+  { key:'ipconfig /renew', phrase:'ipconfig /renew', plain:'a request for the computer to ask the network for a fresh, valid address' },
+  { key:'ipconfig /flushdns', phrase:'ipconfig /flushdns', plain:'clearing the computer memory of old website-name lookups so it fetches fresh ones' },
+  { key:'ping', phrase:'ping', plain:'a quick "are you there?" test message to check that another computer or the internet is reachable' },
+  { key:'tracert', phrase:'tracert', plain:'a route trace that lists every stop between the computer and the destination, so we can see where the connection stalls' },
+  { key:'nslookup', phrase:'nslookup', plain:'a check that website names are being translated into addresses correctly by the network' },
+  { key:'netstat', phrase:'netstat', plain:'a list of the computer active connections, to confirm which services it is actually talking to' },
+  { key:'sfc /scannow', phrase:'sfc /scannow', plain:'a built-in Windows repair scan that checks system files and replaces any that are damaged' },
+  { key:'dism', phrase:'DISM', plain:'a deeper Windows repair tool that fixes the system image itself' },
+  { key:'gpupdate', phrase:'gpupdate /force', plain:'a request for the computer to collect the latest company policies straight away instead of waiting' },
+  { key:'gpresult', phrase:'gpresult /r', plain:'a report of which company policies currently apply to the computer and user' },
+  { key:'sc query', phrase:'sc query', plain:'a status check on a Windows background service' },
+  { key:'net start', phrase:'net start', plain:'starting a Windows background service that had stopped' },
+  { key:'net stop', phrase:'net stop', plain:'stopping a Windows background service so it can be restarted cleanly' },
+  { key:'tasklist', phrase:'tasklist', plain:'a list of every program currently running, with how much attention each one is using' },
+  { key:'taskkill', phrase:'taskkill', plain:'safely closing a program that has stopped responding' },
+  { key:'wevtutil', phrase:'wevtutil', plain:'reading the Windows event log — the diary the computer keeps of errors and warnings' },
+  { key:'get-winevent', phrase:'Get-WinEvent', plain:'reading the Windows event log — the diary the computer keeps of errors and warnings' },
+  { key:'wmic diskdrive', phrase:'wmic diskdrive get status', plain:'a health check on the hard drive or SSD' },
+  { key:'netsh winsock reset', phrase:'netsh winsock reset', plain:'resetting the part of Windows that handles network connections, which clears stubborn connection faults' },
+  { key:'netsh int ip reset', phrase:'netsh int ip reset', plain:'resetting the network address settings back to factory defaults' },
+  { key:'dscacheutil', phrase:'dscacheutil', plain:'a check that website names are being translated into addresses correctly on a Mac' },
+  { key:'msdtc', phrase:'', plain:'' }
+];
+
+function detectCommands(text) {
+  var t = (text || '').toLowerCase();
+  var found = [];
+  COMMAND_EXPLAINS.forEach(function(c) {
+    if (!c.plain) return;
+    if (t.indexOf(c.key) !== -1) {
+      if (c.key === 'ipconfig' && t.indexOf('ipconfig /all') !== -1) return;
+      if (c.key === 'ipconfig' && t.indexOf('ipconfig /renew') !== -1) return;
+      if (c.key === 'ipconfig' && t.indexOf('ipconfig /flushdns') !== -1) return;
+      found.push(c);
+    }
+  });
+  return found;
+}
+
+function buildDiagnosticsExplainer() {
+  var seen = {};
+  var cmds = [];
+  function addAll(list) { list.forEach(function(c) { if (!seen[c.key]) { seen[c.key] = true; cmds.push(c); } }); }
+  addAll(detectCommands(state.problem));
+  state.l1.forEach(function(s) { addAll(detectCommands(s)); });
+  state.planb.forEach(function(s) { addAll(detectCommands(s)); });
+  return cmds;
+}
+
+function clientSummarySentence() {
+  if (!state.problem) return '';
+  var first = state.problem.replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s/)[0];
+  if (first.length > 220) first = first.slice(0, 217) + '…';
+  return first;
+}
+
 /* ================= EMAIL GENERATOR ================= */
 
 function setMode(mode) {
@@ -880,6 +952,24 @@ function emailGreeting() {
   return name ? 'Dear ' + name + ',' : 'Dear Colleague,';
 }
 
+function clientProblemParagraph() {
+  var first = clientSummarySentence();
+  if (!first) return '';
+  var titles = { solution:'We believe we have identified the cause of the issue you are experiencing.', planb:'Having reviewed the results of the first steps, we would like to try a different approach.', hold:'We would like to reassure you that your issue has been fully recorded and is being investigated.' };
+  return '\n\nWHAT HAPPENED\nBased on your description — "' + first + '" — ' + titles[state.mode] + ' The explanation below and the steps that follow are written in plain language; please follow them in order and let us know the outcome of each.';
+}
+
+function clientCommandSection() {
+  var cmds = buildDiagnosticsExplainer();
+  if (!cmds.length) return '';
+  var s = '\n\nABOUT THE COMMANDS MENTIONED\nSome of the steps below mention technical commands. Here is exactly what each one does, so you know nothing unusual is happening on your computer:\n';
+  cmds.forEach(function(c) {
+    s += '• "' + c.phrase + '" — ' + c.plain + '.\n';
+  });
+  s += 'None of these commands delete your files or change your personal settings; they only gather information or apply the specific fix described.';
+  return s;
+}
+
 function modeBody() {
   var ref = state.ticketRef || autoTicketRef();
   var rule = SEV_RULES[state.sev];
@@ -892,15 +982,23 @@ function modeBody() {
   var sign = '\n\nKind regards,\nIT Service Desk';
   var body = '';
   if (state.mode === 'solution') {
-    body = g + '\n\nThank you for your enquiry. We have reviewed the issue you reported and are pleased to provide the resolution steps below.\n\nRESOLUTION STEPS\n';
+    body = g + '\n\nThank you for your enquiry. We have reviewed the issue you reported and are pleased to provide the resolution steps below.\n';
+    body += clientProblemParagraph();
+    body += '\n\nRESOLUTION STEPS\n';
     l1.forEach(function(s, i) { body += (i + 1) + '. ' + s + '\n'; });
+    body += clientCommandSection();
     body += '\nOnce you have completed these steps, please confirm whether the issue is resolved. Should the behaviour persist, we will prioritise a follow-up and consider the alternative approach outlined by our engineering team.';
   } else if (state.mode === 'planb') {
-    body = g + '\n\nThank you for your patience whilst we investigated the issue further. Unfortunately, the initial resolution steps have not fully resolved the matter, so we would be grateful if you could try the following alternative diagnostic steps.\n\nALTERNATIVE STEPS\n';
+    body = g + '\n\nThank you for your patience whilst we investigated the issue further. Unfortunately, the initial resolution steps have not fully resolved the matter, so we would be grateful if you could try the following alternative diagnostic steps.\n';
+    body += clientProblemParagraph();
+    body += '\n\nALTERNATIVE STEPS\n';
     planb.forEach(function(s, i) { body += (i + 1) + '. ' + s + '\n'; });
+    body += clientCommandSection();
     body += '\nTo assist us further, please reply with any relevant screenshots or log files, and confirm the exact wording of any error message you see.';
   } else {
-    body = g + '\n\nI am writing to provide you with an update regarding your ticket. Your issue has been prioritised and is currently under investigation by our engineering team. I would like to reassure you that this matter is being actively worked on.\n\nOur next update will follow by ' + slaDueStamp() + ', or sooner should the situation change. We apologise for any inconvenience whilst this work is carried out and thank you for your continued patience.';
+    body = g + '\n\nI am writing to provide you with an update regarding your ticket. Your issue has been prioritised and is currently under investigation by our engineering team. I would like to reassure you that this matter is being actively worked on.\n';
+    body += clientProblemParagraph();
+    body += '\n\nOur next update will follow by ' + slaDueStamp() + ', or sooner should the situation change. We apologise for any inconvenience whilst this work is carried out and thank you for your continued patience.';
     if (used.length) body += '\n\nDiagnostics completed so far: ' + used.join(', ') + '.';
   }
   if (state.remoteMacro) body += state.remoteMacro;
@@ -1146,6 +1244,59 @@ function loadTicket(ref) {
   tickSlaTimer();
   toast('Ticket ' + ref + ' loaded');
   toggleDrawer(false);
+}
+
+/* ================= CLIENT PITCH SCRIPT ================= */
+
+function generatePitch() {
+  var g = emailGreeting();
+  var name = document.getElementById('client-name').value.trim() || 'the client';
+  var remoteTool = document.getElementById('remote-tool-select').value;
+  var rule = SEV_RULES[state.sev];
+  var problem = state.problem || document.getElementById('problem-input').value.trim() || '(analyse a ticket first so the script can quote the issue)';
+  var first = clientSummarySentence() || problem;
+  var ref = state.ticketRef || document.getElementById('ticket-ref').value.trim() || autoTicketRef();
+  var pitch =
+    '=== CLIENT PITCH SCRIPT — REMOTE INTERVIEW / DISCOVERY CALL ===\n' +
+    'Ticket ' + ref + ' | ' + rule.short + ' | Platform: ' + state.platform + '\n\n' +
+
+    '1) OPENING (warm, professional)\n' +
+    '"Good morning/afternoon, thank you for taking my call. My name is [YOUR NAME], calling from the IT Service Desk regarding the issue you reported — ' + first + '. Do you have a couple of minutes to go through it together?"\n' +
+    '[If not a good time:] "No problem at all — when would suit you better? I will call back precisely then."\n\n' +
+
+    '2) IDENTITY VERIFICATION (required before any account work)\n' +
+    '"Before we make any changes, I just need to verify a couple of details for security: could you confirm your full name and department for me?"\n' +
+    '"Thank you — I can see ticket ' + ref + ' is already open under your name."\n\n' +
+
+    '3) DISCOVERY QUESTIONS (listen, do not interrupt; note answers verbatim)\n' +
+    'a. "Could you walk me through exactly what happens when the problem occurs?"\n' +
+    'b. "When did you first notice it, and was anything changed just before — an update, a move, a new program?"\n' +
+    'c. "Is this affecting just you, or have colleagues mentioned the same thing?"\n' +
+    'd. "Are there any error messages on screen? If so, could you read them out word for word, or take a screenshot for the ticket?"\n' +
+    'e. "Has this machine worked normally on this network before — for example yesterday or last week?"\n' +
+    '[Mirror back what you heard:] "So to make sure I have understood: ' + first + ' — is that a fair summary?"\n\n' +
+
+    '4) SET EXPECTATIONS (severity-driven)\n' +
+    '"Thank you for those details. Based on what you have described, this is classified as ' + rule.short + ' on our side, which means our response target is ' + slaDurationText(rule.responseMins) + ' and I will keep you updated every ' + slaDurationText(rule.updateMins) + ' until it is resolved."\n\n' +
+
+    '5) THE REMOTE SESSION PITCH (use the exact wording; it converts well)\n' +
+    '"To save you time, I can look at this with you directly on your screen. Would you be comfortable with a remote session? It only takes a minute: you will see exactly what I am doing the whole time, I cannot do anything without you seeing it, and we end the session the moment we are finished."\n' +
+    '[If yes:] "Perfect — with ' + remoteTool + ', please open it (I will send you the link) and read out the code shown on your screen. I will take it from there."\n' +
+    '[If hesitant:] "Completely understood — we can do it together step by step instead; I will guide you and we can pause whenever you like."\n\n' +
+
+    '6) CLOSING (confirm, reassure, next step)\n' +
+    '"To summarise: I have noted ' + first + ', I have your ticket reference ' + ref + ', and ' + (state.estimate === 'quick' ? 'I expect to have this resolved shortly' : 'this may need a little more investigation, so I would rather set a realistic expectation than promise five minutes') + '. You will hear from me by ' + slaDueStamp() + ' at the latest, or sooner if we fix it before then. Is there anything else I can help you with whilst I have you on the line?"\n\n' +
+
+    '— DISCOVERY DOs & DON Ts —\n' +
+    'DO: acknowledge frustrations ("I completely understand, that would frustrate me too"), summarise before acting, and thank them for their patience.\n' +
+    'DO NOT: use jargon without explaining it, blame the user, promise times outside the SLA, or put the client on hold without asking first.\n' +
+    'AFTER THE CALL: log everything verbatim in the Internal Work Note (tab 3) so L2 never has to ask the client to repeat themselves.';
+  document.getElementById('pitch-output').value = pitch;
+  toast('Pitch script generated');
+}
+function copyPitch() {
+  copyToClipboard(document.getElementById('pitch-output').value);
+  toast('Pitch script copied');
 }
 
 /* ================= DRAWER, MODAL, MISC ================= */
