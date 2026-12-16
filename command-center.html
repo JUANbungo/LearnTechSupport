@@ -12,7 +12,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="./icons/icon-192.png">
-<title>L1/L2 IT Support Command Center — AI Triage &amp; European Client Responder</title>
+<link rel="canonical" href="https://juanbungo.github.io/juanbungoworkscave/">
+<meta property="og:title" content="Juan Bungo’s Work Cave">
+<meta property="og:url" content="https://juanbungo.github.io/juanbungoworkscave/">
+<meta property="og:type" content="website">
+<meta property="og:description" content="L1 &amp; L2 Service Desk Triage • SLA &amp; Client Response Workspace">
+<title>Juan Bungo’s Work Cave — L1 &amp; L2 Service Desk Workspace</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
   :root {
@@ -146,14 +151,14 @@
   <div class="w-full max-w-[1440px] mx-auto px-4 md:px-8 flex flex-wrap items-center gap-3 justify-between">
     <div class="flex items-center gap-3">
       <button onclick="toggleSidebar()" class="pill rounded-lg w-9 h-9 flex items-center justify-center" title="Toggle navigation">☰</button>
-      <img id="logo-img" class="w-9 h-9 rounded-lg border border-purple-500/40 glow" alt="IT Command Center logo">
+      <img id="logo-img" class="w-9 h-9 rounded-lg border border-purple-500/40 glow" alt="Juan Bungo’s Work Cave logo">
       <div>
-        <h1 class="text-sm font-bold tracking-wide">IT SUPPORT COMMAND CENTER</h1>
-        <p class="text-[11px] text-slate-400">L1 &amp; L2 Service Desk Triage &bull; SLA &amp; Client Response Console</p>
+        <h1 class="text-sm font-bold tracking-wide">JUAN BUNGO’S WORK CAVE</h1>
+        <p class="text-[11px] text-slate-400">L1 &amp; L2 Service Desk Triage &bull; SLA &amp; Client Response Workspace</p>
       </div>
     </div>
     <nav class="flex flex-wrap items-center gap-1.5 text-xs" aria-label="Main navigation">
-      <a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;" class="pill rounded-lg px-3 py-1.5">Home</a>
+      <a href="./" class="pill rounded-lg px-3 py-1.5">Home</a>
       <button onclick="toggleContact(true)" class="pill rounded-lg px-3 py-1.5">Contact Us</button>
     </nav>
     <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -399,6 +404,7 @@
 </main>
 
 <footer class="site-main w-full max-w-[1440px] mx-auto px-4 md:px-8 pb-6 text-[11px] text-slate-500 space-y-1">
+  <p class="text-[#9cb389] font-semibold">Juan Bungo’s Work Cave • Built by John Albert Datu (Juan Bungo) • L1 &amp; L2 Service Desk Operations</p>
   <p><img src="./icons/icon-shield-lock.svg" class="ic"> <span class="text-slate-400">Security &amp; privacy:</span> all tickets, notes and drafts stay in your browser's localStorage — nothing is uploaded anywhere. The only outbound connections are the Mistral API (only if you set a key) and the Gmail/Yahoo compose windows you open yourself. All displayed content is HTML-escaped to block script injection, and outbound emails are validated against header injection.</p>
   <p><img src="./icons/icon-shield-lock.svg" class="ic"> <span class="text-slate-400">Safe by design:</span> every command shown is a standard read-only diagnostic or a documented fix — nothing executes automatically, nothing touches the network without your action. Revoke your Mistral API key in the modal when you are done on a shared machine.</p>
 </footer>
@@ -1909,7 +1915,7 @@ function warnAssets() {
   var d = document.createElement('div');
   d.id = 'asset-warn';
   d.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:60;max-width:360px;background:#241a33;border:1px solid #a855f7;color:#e7efe0;font:12px/1.5 ui-monospace,monospace;padding:10px 12px;border-radius:8px;box-shadow:0 0 16px rgba(168,85,247,.35)';
-  d.innerHTML = '<b style="color:#c084fc">HUD assets hindi nakita.</b> Para lumabas ang animated background at mga HUD assets, buksan ang app sa GitHub Pages: <a href="https://juanbungo.github.io/LearnTechSupport/" style="color:#cbb06a;text-decoration:underline">juanbungo.github.io/LearnTechSupport</a> &mdash; o tiyaking katabi ng HTML ang mga folder (backgrounds/, hud/, icons/, buttons/, sidebars/).';
+  d.innerHTML = '<b style="color:#c084fc">HUD assets hindi nakita.</b> Para lumabas ang animated background at mga HUD assets, buksan ang app sa GitHub Pages: <a href="https://juanbungo.github.io/juanbungoworkscave/" style="color:#cbb06a;text-decoration:underline">juanbungo.github.io/juanbungoworkscave</a> &mdash; o tiyaking katabi ng HTML ang mga folder (backgrounds/, hud/, icons/, buttons/, sidebars/).';
   document.body.appendChild(d);
 }
 function applyAssets() {

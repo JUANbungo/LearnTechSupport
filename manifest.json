@@ -1,7 +1,7 @@
 {
-  "name": "L1/L2 IT Support Command Center",
-  "short_name": "IT Command",
-  "description": "AI Triage & European Client Responder - L1/L2 IT Support Command Center",
+  "name": "Juan Bungo’s Work Cave",
+  "short_name": "Work Cave",
+  "description": "L1 & L2 Service Desk Triage • SLA & Client Response Workspace",
   "id": "./command-center.html",
   "start_url": "./command-center.html",
   "scope": "./",
