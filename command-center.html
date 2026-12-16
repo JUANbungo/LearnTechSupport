@@ -63,8 +63,7 @@
   .sb-link.active { background:#1b2515; border-color:#cbb06a; color:#e3c987; box-shadow:none; }
   #sidebar { width:248px; transform:translateX(-100%); transition:transform .2s ease, width .2s ease; background:var(--olive-1); }
   #sidebar::after { content:''; position:absolute; top:0; right:0; bottom:0; width:12px; pointer-events:none;
-    background-image:var(--wire-v); background-repeat:repeat-y; background-size:22px 160px; background-position:top center;
-    animation:wire-flow-v 7s linear infinite; }
+    background-image:var(--wire-v); background-repeat:repeat-y; background-size:22px 160px; background-position:top center; }
   body.sb-desktop #sidebar { transform:none; }
   body.sb-desktop .site-main, body.sb-desktop > header { margin-left:248px; }
   body.sb-desktop.sb-mini #sidebar { width:64px; }
@@ -122,14 +121,19 @@
   input:checked + .tskin { background-image:url('./buttons/toggle-switch-on.png'); }
   #chat-panel { background:url('./hud/hud-chat-window.png') center/100% 100% no-repeat, rgba(14,19,11,0.95); }
 
-  @keyframes wire-flow-v { from { background-position:0 0; } to { background-position:0 160px; } }
   body > header { position:sticky; }
-  body > header::after { content:''; position:absolute; left:0; right:0; bottom:-11px; height:22px; pointer-events:none; z-index:1;
-    background-image:var(--wire-h); background-repeat:repeat-x; background-size:160px 22px;
-    -webkit-mask-image:linear-gradient(90deg, transparent 0, #000 32px, #000 calc(100% - 32px), transparent 100%);
-    mask-image:linear-gradient(90deg, transparent 0, #000 32px, #000 calc(100% - 32px), transparent 100%); }
   .barbed-divider { -webkit-mask-image:linear-gradient(90deg, transparent 0, #000 40px, #000 calc(100% - 40px), transparent 100%);
     mask-image:linear-gradient(90deg, transparent 0, #000 40px, #000 calc(100% - 40px), transparent 100%); }
+
+  @media (hover: none) {
+    button:hover, button.pill:hover { background:#0e130a; border-color:#26331e; color:#9cb389; box-shadow:none; }
+    .pill.on:hover, .toolchip.on:hover { background:#1d2817; border-color:#cbb06a; color:#e3c987; }
+    .btn-blood:hover, .btn-gold:hover { background:linear-gradient(180deg,#1d2717 0%,#11170d 100%); border-color:#384a2d; color:#e7efe0; box-shadow:none; }
+    .btn-blood:hover .ic, .btn-gold:hover .ic { filter:sepia(.9) saturate(1.4) hue-rotate(15deg) brightness(1.05); }
+    .sb-link:hover { background:transparent; border-color:transparent; color:#9cb389; box-shadow:none; }
+    .sb-link.active:hover { background:#1b2515; border-color:#cbb06a; color:#e3c987; }
+    .card:hover { box-shadow:none; }
+  }
 </style>
 </head>
 <body class="text-slate-200 min-h-screen">
