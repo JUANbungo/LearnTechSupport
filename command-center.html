@@ -12,13 +12,18 @@ tailwind.config = {
   theme: {
     extend: {
       colors: {
-        panel: '#111827',
-        panel2: '#0b1220',
-        edge: '#1f2a3d',
-        accent: '#38bdf8',
-        good: '#34d399',
-        warn: '#fbbf24',
-        bad: '#f87171'
+        panel: '#10150d',
+        panel2: '#171f13',
+        edge: '#24301d',
+        accent: '#cbb06a',
+        good: '#9cb389',
+        warn: '#cbb06a',
+        bad: '#c084fc',
+        sky: { 300:'#cbb06a', 400:'#d6bd7d', 500:'#a855f7', 600:'#7e22ce' },
+        emerald: { 300:'#9cb389', 400:'#a8c294', 500:'#6f8a58' },
+        slate: { 200:'#e7efe0', 300:'#d7e2cc', 400:'#9cb389', 500:'#7a8f6c', 950:'#080b06' },
+        amber: { 300:'#e3c987', 400:'#cbb06a' },
+        purple: { 300:'#c084fc', 500:'#a855f7' }
       },
       fontFamily: { mono: ['Consolas','Menlo','monospace'] }
     }
@@ -26,24 +31,62 @@ tailwind.config = {
 }
 </script>
 <style>
-  body { background:#070b14; }
-  .card { background:linear-gradient(180deg,#101827 0%,#0c1322 100%); border:1px solid #1f2a3d; }
-  .pill { border:1px solid #1f2a3d; background:#0d1524; }
-  .pill.on { background:#0ea5e9; color:#06121f; border-color:#38bdf8; font-weight:700; }
-  .sevflash { animation: flash 1s infinite; }
-  @keyframes flash { 0%,100% { background:#7f1d1d; } 50% { background:#dc2626; } }
-  textarea, input, select { background:#0b1220; border:1px solid #1f2a3d; color:#e2e8f0; }
-  textarea:focus, input:focus, select:focus { outline:1px solid #38bdf8; }
+  :root {
+    --olive-0:#080b06; --olive-1:#10150d; --olive-2:#171f13; --olive-3:#24301d;
+    --sage:#e7efe0; --sage-mut:#9cb389; --gold:#cbb06a;
+    --wire1:#5d6e52; --wire2:#8ba17c;
+    --blood:#a855f7; --blood-lt:#c084fc; --blood-dk:#7e22ce;
+    --glow:0 0 18px rgba(168,85,247,0.22);
+  }
+  body { background:var(--olive-0); color:var(--sage); }
+  .card {
+    background:linear-gradient(180deg,var(--olive-2) 0%,var(--olive-1) 100%);
+    border:2px solid var(--wire1);
+    border-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='28'%3E%3Cpath d='M0 20 Q20 8 40 20 T80 20 T120 20 T160 20' fill='none' stroke='%235d6e52' stroke-width='2.2'/%3E%3Cpath d='M0 10 Q20 22 40 10 T80 10 T120 10 T160 10' fill='none' stroke='%238ba17c' stroke-width='1.3' opacity='.85'/%3E%3Cpath d='M76 12 L84 20 M84 12 L76 20' stroke='%238ba17c' stroke-width='1.6'/%3E%3Cpath d='M80 22 q2 4 0 7 q-2 -3 0 -7' fill='%23a855f7'/%3E%3Ccircle cx='80' cy='15' r='1.4' fill='%23c084fc'/%3E%3C/svg%3E") 28 round;
+    transition:border-color .2s ease, box-shadow .2s ease;
+  }
+  .card:hover { box-shadow:var(--glow); }
+  .pill { border:1px solid var(--olive-3); background:#0d1209; transition:all .15s ease; }
+  .pill.on { background:#241a33; color:var(--blood-lt); border-color:var(--blood); font-weight:700; box-shadow:var(--glow); }
+  .pill:hover { border-color:var(--blood); }
+  .glow { box-shadow:var(--glow); }
+  .drip-divider { height:14px; background-repeat:repeat-x; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='18'%3E%3Cpath d='M0 6 Q100 2 200 6 T400 6' stroke='%235d6e52' stroke-width='2' fill='none'/%3E%3Cpath d='M60 8 q3 8 0 13 q-3 -4 0 -13' fill='%23a855f7'/%3E%3Cpath d='M180 8 q2 6 0 10 q-2 -3 0 -10' fill='%237e22ce'/%3E%3Cpath d='M300 8 q3 9 0 14 q-3 -5 0 -14' fill='%23c084fc'/%3E%3C/svg%3E"); }
+  textarea, input, select { background:#0d1209; border:1px solid var(--olive-3); color:var(--sage); }
+  textarea:focus, input:focus, select:focus { outline:1px solid var(--blood); box-shadow:var(--glow); }
   .toolchip { cursor:pointer; user-select:none; transition:all .15s ease; }
-  .toolchip:hover { border-color:#38bdf8; }
-  .pill { transition:all .15s ease; }
-  .card:hover { border-color:#2a3a55; }
-  .card { transition:border-color .2s ease; }
+  .toolchip:hover { border-color:var(--blood); }
+  .sevflash { animation: flash 1s infinite; }
+  @keyframes flash { 0%,100% { background:#3a0d0d; } 50% { background:#7e22ce; } }
   .toast { position:fixed; bottom:1.25rem; left:50%; transform:translateX(-50%); z-index:90; }
   ::-webkit-scrollbar { width:8px; height:8px; }
-  ::-webkit-scrollbar-thumb { background:#1f2a3d; border-radius:4px; }
+  ::-webkit-scrollbar-thumb { background:var(--olive-3); border-radius:4px; }
   pre.cli { white-space:pre-wrap; word-break:break-word; }
   .clamp2 { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  section[id], div[id^="sec-"] { scroll-margin-top:92px; }
+  .sb-link { display:flex; align-items:center; gap:.5rem; padding:.45rem .6rem; border-radius:.5rem; border:1px solid transparent; color:var(--sage-mut); font-size:12px; transition:all .15s; }
+  .sb-link:hover { color:var(--sage); border-color:var(--olive-3); }
+  .sb-link.active { color:var(--blood-lt); border-color:var(--blood); background:#241a33; box-shadow:var(--glow); }
+  #sidebar { width:248px; transform:translateX(-100%); transition:transform .2s ease, width .2s ease; background:var(--olive-1); }
+  #sidebar::after { content:''; position:absolute; top:0; right:0; bottom:0; width:10px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='160'%3E%3Cpath d='M12 0 Q22 20 12 40 T12 80 T12 120 T12 160' fill='none' stroke='%235d6e52' stroke-width='2.2'/%3E%3Cpath d='M6 0 Q16 20 6 40 T6 80 T6 120 T6 160' fill='none' stroke='%238ba17c' stroke-width='1.3' opacity='.8'/%3E%3Cpath d='M8 36 L16 44 M16 36 L8 44 M8 116 L16 124 M16 116 L8 124' stroke='%238ba17c' stroke-width='1.5'/%3E%3Cpath d='M12 46 q3 8 0 13 q-3 -5 0 -13' fill='%23a855f7'/%3E%3Cpath d='M12 126 q2 7 0 11 q-2 -4 0 -11' fill='%23c084fc'/%3E%3C/svg%3E"); background-repeat:repeat-y; }
+  body.sb-desktop #sidebar { transform:none; }
+  body.sb-desktop .site-main { margin-left:248px; }
+  body.sb-desktop.sb-mini #sidebar { width:64px; }
+  body.sb-desktop.sb-mini .site-main { margin-left:64px; }
+  body.sb-mini .sb-label, body.sb-mini .sb-sec-title, body.sb-mini .sb-wide { display:none; }
+  #sidebar.sb-mobile-open { transform:none; box-shadow:14px 0 40px rgba(0,0,0,.6); }
+  .site-main { transition:margin-left .2s ease; }
+  #chat-panel { width:360px; height:480px; }
+  .chat-msg { border:1px solid var(--olive-3); border-radius:.5rem; padding:.5rem .6rem; white-space:pre-wrap; word-break:break-word; }
+  .chat-msg.bot { background:#0d1209; border-color:#3a2b52; }
+  .chat-msg.user { background:#241a33; border-color:var(--blood-dk); margin-left:2rem; }
+  .chat-chip { border:1px solid var(--olive-3); background:#0d1209; border-radius:9999px; padding:.25rem .6rem; font-size:10px; color:var(--sage-mut); transition:all .15s; }
+  .chat-chip:hover { border-color:var(--blood); color:var(--blood-lt); box-shadow:var(--glow); }
+  .wire-top { border-bottom:2px solid var(--wire1); border-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='28'%3E%3Cpath d='M0 20 Q20 8 40 20 T80 20 T120 20 T160 20' fill='none' stroke='%235d6e52' stroke-width='2.2'/%3E%3Cpath d='M0 10 Q20 22 40 10 T80 10 T120 10 T160 10' fill='none' stroke='%238ba17c' stroke-width='1.3' opacity='.85'/%3E%3Cpath d='M76 12 L84 20 M84 12 L76 20' stroke='%238ba17c' stroke-width='1.6'/%3E%3Cpath d='M80 22 q2 4 0 7 q-2 -3 0 -7' fill='%23a855f7'/%3E%3Ccircle cx='80' cy='15' r='1.4' fill='%23c084fc'/%3E%3C/svg%3E") 28 round; }
+  .agent-edit { background:transparent; border:none; border-bottom:1px dashed transparent; color:var(--sage); font-weight:700; }
+  .agent-edit:hover, .agent-edit:focus { border-bottom-color:var(--gold); outline:none; box-shadow:none; }
+  @keyframes pulseDot { 0%,100% { opacity:1; } 50% { opacity:.35; } }
+  .online-dot { animation:pulseDot 1.6s infinite; }
+  #chat-pill:hover { box-shadow:0 0 26px rgba(168,85,247,0.45); }
 </style>
 </head>
 <body class="text-slate-200 min-h-screen">
@@ -52,7 +95,8 @@ tailwind.config = {
 <header class="sticky top-0 z-40 border-b border-edge bg-panel2/95 backdrop-blur px-4 py-3">
   <div class="max-w-7xl mx-auto flex flex-wrap items-center gap-3 justify-between">
     <div class="flex items-center gap-3">
-      <div class="w-9 h-9 rounded-lg bg-sky-500/20 border border-sky-500/40 flex items-center justify-center text-sky-400 font-bold">IT</div>
+      <button onclick="toggleSidebar()" class="pill rounded-lg w-9 h-9 flex items-center justify-center hover:border-purple-500" title="Toggle navigation">☰</button>
+      <div class="w-9 h-9 rounded-lg bg-purple-500/20 border border-purple-500/40 flex items-center justify-center text-purple-300 font-bold">IT</div>
       <div>
         <h1 class="text-sm font-bold tracking-wide">IT SUPPORT COMMAND CENTER</h1>
         <p class="text-[11px] text-slate-400">AI Triage &amp; European Client Responder</p>
@@ -67,6 +111,34 @@ tailwind.config = {
   </div>
 </header>
 
+<!-- ============ SIDEBAR NAVIGATION ============ -->
+<div id="sidebar-ov" class="hidden fixed inset-0 bg-black/60 z-30 xl:hidden" onclick="toggleSidebar()"></div>
+<aside id="sidebar" class="fixed left-0 top-0 h-full z-30 border-r border-edge overflow-y-auto">
+  <div class="p-3 pt-[72px] space-y-4">
+    <div class="sb-sec-title text-[10px] font-bold uppercase tracking-widest text-slate-500 px-1">Navigation</div>
+    <nav class="space-y-1">
+      <a class="sb-link" data-sec="sec-hero" href="#sec-hero"><span class="text-purple-300 font-mono">01</span><span class="sb-label">Agent Command Hero</span></a>
+      <a class="sb-link" data-sec="sec-analyzer" href="#sec-analyzer"><span class="text-purple-300 font-mono">02</span><span class="sb-label">Problem Analyzer &amp; SLA</span></a>
+      <a class="sb-link" data-sec="solution-card" href="#solution-card"><span class="text-purple-300 font-mono">03</span><span class="sb-label">L1 &amp; Plan B Playbook</span></a>
+      <a class="sb-link" data-sec="toolkit-card" href="#toolkit-card"><span class="text-purple-300 font-mono">04</span><span class="sb-label">L2 Diagnostic Toolkit</span></a>
+      <a class="sb-link" data-sec="sec-email" href="#sec-email"><span class="text-purple-300 font-mono">05</span><span class="sb-label">EU Email Responder</span></a>
+      <a class="sb-link" data-sec="sec-itsm" href="#sec-itsm"><span class="text-purple-300 font-mono">06</span><span class="sb-label">ITSM Work Notes</span></a>
+    </nav>
+    <div class="sb-sec-title text-[10px] font-bold uppercase tracking-widest text-slate-500 px-1 pt-2">Quick Ticket Presets</div>
+    <div class="space-y-1 sb-wide">
+      <button onclick="loadPreset('vpn809')" class="sb-link w-full text-left">🧪 VPN Error 809 (Sev 2)</button>
+      <button onclick="loadPreset('mfa')" class="sb-link w-full text-left">🧪 MFA Phone Replacement (Sev 3)</button>
+      <button onclick="loadPreset('outlook')" class="sb-link w-full text-left">🧪 Outlook Sync Hang (Sev 3)</button>
+      <button onclick="loadPreset('bsod')" class="sb-link w-full text-left">🧪 BSOD Crash (Sev 2)</button>
+    </div>
+    <div class="sb-sec-title text-[10px] font-bold uppercase tracking-widest text-slate-500 px-1 pt-2">Shift Status</div>
+    <div class="sb-wide space-y-1.5 text-xs">
+      <div id="sb-hours" class="pill rounded-lg px-3 py-1.5 text-slate-400">…</div>
+      <button onclick="toggleDrawer(true)" class="sb-link w-full text-left">📋 Active Tickets: <span id="sb-tickets" class="text-purple-300 font-bold">0</span></button>
+    </div>
+  </div>
+</aside>
+
 <!-- AI / API bar -->
 <div class="max-w-7xl mx-auto px-4 pt-3 flex flex-wrap items-center gap-2 text-xs">
   <span class="text-slate-400">Engine:</span>
@@ -75,13 +147,47 @@ tailwind.config = {
   <button onclick="toggleDrawer()" class="pill rounded-lg px-3 py-1.5 hover:border-sky-500 ml-auto">📋 Active Tickets &amp; SLA Hold Tracker (<span id="ticket-count">0</span>)</button>
 </div>
 
-<main class="max-w-7xl mx-auto px-4 py-4 grid grid-cols-1 xl:grid-cols-3 gap-4">
+<main class="site-main max-w-7xl mx-auto px-4 py-4 grid grid-cols-1 xl:grid-cols-3 gap-4">
+
+  <!-- ============ AGENT COMMAND HERO ============ -->
+  <section id="sec-hero" class="xl:col-span-3 card rounded-xl p-4">
+    <div class="flex flex-wrap items-center gap-4">
+      <div class="relative">
+        <span class="agent-svg block w-20 h-20 rounded-full overflow-hidden border-2 border-purple-500/50 glow"></span>
+        <img class="agent-img hidden w-20 h-20 rounded-full object-cover border-2 border-purple-500/50 glow" alt="Agent portrait">
+      </div>
+      <div class="flex-1 min-w-[240px]">
+        <div class="flex items-center gap-1.5">
+          <input id="agent-name-input" class="agent-edit text-lg w-56" title="Click to edit agent name">
+          <span class="text-slate-500 text-xs">✎</span>
+        </div>
+        <div class="flex items-center gap-1.5 mt-0.5">
+          <input id="agent-role-input" class="agent-edit text-xs w-80 text-slate-400" title="Click to edit agent role">
+          <span class="text-slate-500 text-xs">✎</span>
+        </div>
+        <div class="text-[10px] text-slate-500 mt-1">Names and role sync into every email signature and ITSM work note. Saved in this browser.</div>
+      </div>
+      <div class="flex flex-col gap-2 text-xs">
+        <label class="pill rounded-lg px-3 py-1.5 text-center cursor-pointer hover:border-purple-500">
+          📷 Upload / Set Reference Avatar
+          <input id="avatar-file" type="file" accept="image/*" class="hidden">
+        </label>
+        <button onclick="clearAvatar()" class="pill rounded-lg px-3 py-1.5 hover:border-purple-500 text-slate-400">↺ Reset to SVG avatar</button>
+      </div>
+      <div class="w-full drip-divider mt-1"></div>
+      <div class="flex flex-wrap gap-2 text-xs w-full">
+        <span id="hero-hours" class="pill rounded-lg px-3 py-1.5 text-slate-400">…</span>
+        <button onclick="toggleDrawer(true)" class="pill rounded-lg px-3 py-1.5 hover:border-purple-500">📋 Queue: <span id="hero-tickets" class="text-purple-300 font-bold">0</span></button>
+        <span class="pill rounded-lg px-3 py-1.5 text-slate-400">Engine: <span id="hero-engine" class="text-slate-300">offline</span></span>
+      </div>
+    </div>
+  </section>
 
   <!-- ============ LEFT COLUMN: ANALYZER ============ -->
   <section class="xl:col-span-2 space-y-4">
 
     <!-- 2. PROBLEM ANALYZER -->
-    <div class="card rounded-xl p-4">
+    <div id="sec-analyzer" class="card rounded-xl p-4">
       <h2 class="font-bold text-sm mb-3 text-sky-300">1 · CLIENT PROBLEM ANALYZER &amp; TROUBLESHOOTING ENGINE</h2>
       <textarea id="problem-input" rows="4" class="w-full rounded-lg p-3 text-sm" placeholder="Paste the client's raw issue description here, e.g. 'Since this morning I cannot connect to the VPN from my Windows laptop, error 809. I have a board meeting at 14:00 CET.'"></textarea>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
@@ -161,7 +267,7 @@ tailwind.config = {
   <section class="xl:col-span-1 space-y-4">
 
     <!-- 3. EMAIL & REPLY GENERATOR -->
-    <div class="card rounded-xl p-4">
+    <div id="sec-email" class="card rounded-xl p-4">
       <h2 class="font-bold text-sm mb-3 text-sky-300">2 · EMAIL &amp; REPLY GENERATOR (British/EU Enterprise)</h2>
       <div class="grid grid-cols-1 gap-2 text-sm">
         <input id="client-email" class="rounded-lg p-2" placeholder="Client email address (e.g. dan@corp.co.uk)">
@@ -206,7 +312,7 @@ tailwind.config = {
     </div>
 
     <!-- 3C. INTERNAL WORK-NOTE FORMATTER -->
-    <div class="card rounded-xl p-4">
+    <div id="sec-itsm" class="card rounded-xl p-4">
       <h2 class="font-bold text-sm mb-2 text-sky-300">3 · INTERNAL WORK NOTE (PSA / ITSM)</h2>
       <div id="itsm-pills" class="flex flex-wrap gap-1.5 text-[11px] mb-2">
         <button data-itsm="jsm" class="pill on rounded-lg px-2.5 py-1.5">Jira Service Management</button>
@@ -257,6 +363,45 @@ tailwind.config = {
       <button onclick="saveApiSettings()" class="bg-sky-500 text-slate-950 font-bold rounded-lg px-3 py-1.5 text-xs">Save</button>
       <button onclick="clearApiSettings()" class="pill rounded-lg px-3 py-1.5 text-xs text-red-300 hover:border-red-500">Remove key</button>
     </div>
+  </div>
+</div>
+
+<!-- ============ FLOATING AGENT CHAT WIDGET ============ -->
+<button id="chat-pill" onclick="toggleChat(true)" class="hidden fixed bottom-5 right-5 z-40 pill rounded-full pl-1.5 pr-4 py-1.5 flex items-center gap-2 text-xs hover:border-purple-500">
+  <span class="relative">
+    <span class="agent-svg block w-9 h-9 rounded-full overflow-hidden border border-purple-500/50"></span>
+    <img class="agent-img hidden w-9 h-9 rounded-full object-cover border border-purple-500/50" alt="">
+    <span class="online-dot absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border border-black"></span>
+  </span>
+  <span class="text-left leading-tight">
+    <span id="chat-pill-name" class="block font-bold text-slate-200">Agent Bungo</span>
+    <span class="block text-[10px] text-slate-400">Ask Triage Agent</span>
+  </span>
+</button>
+
+<div id="chat-panel" class="hidden fixed bottom-5 right-5 z-40 card rounded-xl flex flex-col overflow-hidden glow">
+  <div class="wire-top flex items-center gap-2 px-3 py-2.5 bg-panel2">
+    <span class="relative">
+      <span class="agent-svg block w-8 h-8 rounded-full overflow-hidden border border-purple-500/50"></span>
+      <img class="agent-img hidden w-8 h-8 rounded-full object-cover border border-purple-500/50" alt="">
+      <span class="online-dot absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400"></span>
+    </span>
+    <div class="leading-tight">
+      <div id="chat-head-name" class="text-xs font-bold text-slate-200">Agent Bungo</div>
+      <div id="chat-head-role" class="text-[10px] text-slate-400">Senior L1/L2 European Support Specialist</div>
+    </div>
+    <button onclick="toggleChat(false)" class="ml-auto pill rounded px-2 py-1 text-xs hover:border-purple-500">✕</button>
+  </div>
+  <div id="chat-msgs" class="flex-1 overflow-y-auto p-3 space-y-2 text-xs"></div>
+  <div class="px-3 pb-2 flex flex-wrap gap-1.5">
+    <button class="chat-chip" onclick="chatQuick('summarize')">Summarize current ticket</button>
+    <button class="chat-chip" onclick="chatQuick('cli')">Suggest CLI checks</button>
+    <button class="chat-chip" onclick="chatQuick('hold')">Draft SLA hold update</button>
+    <button class="chat-chip" onclick="chatQuick('escalation')">Check escalation rules</button>
+  </div>
+  <div class="p-3 pt-0 flex gap-2">
+    <input id="chat-input" class="flex-1 rounded-lg p-2 text-xs" placeholder="Ask the triage agent… (works offline too)" onkeydown="if(event.key==='Enter'){event.preventDefault();chatSend();}">
+    <button onclick="chatSend()" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold rounded-lg px-3 py-2 text-xs">Send</button>
   </div>
 </div>
 
@@ -316,6 +461,12 @@ var TOOLKIT = {
     { id:'intune', name:'Microsoft Intune', desc:'MDM device sync / compliance state, remote actions', cmds:[] },
     { id:'sccm', name:'SCCM (ConfigMgr)', desc:'Client health, package deployment status', cmds:[] },
     { id:'pdq', name:'PDQ Deploy', desc:'Silent package / patch deployment to the affected machine', cmds:[] }
+  ]},
+  code: { name:'Scripting & Native Tools (C++ / Python)', tools:[
+    { id:'logscan-cpp', name:'logscan (C++ log triage)', desc:'Dependency-free C++17 tool — error patterns, severities and a verdict in seconds (repo: cpp/)', cmds:['cmake -S cpp -B cpp/build && cmake --build cpp/build','./cpp/build/logscan data/logs/sample_system.log','./cpp/build/logscan C:/Windows/System32/winevt/Logs/System.evtx  # or any text log export'] },
+    { id:'python-net', name:'Python network one-liners', desc:'Instant reachability, DNS and HTTP checks from any machine with Python 3 — no dependencies', cmds:['python3 -c "import socket; print(socket.gethostbyname(\'portal.corp.local\'))"','python3 -c "import urllib.request; print(urllib.request.urlopen(\'https://portal.corp.local\', timeout=5).status)"','python3 -m http.server 8000  # temp file share on :8000 for screenshots/logs'] },
+    { id:'python-log', name:'Python log triage', desc:'Count ERROR/WARN/CRITICAL patterns and tail failing lines from any log file', cmds:['python3 -c "import sys,collections,re; c=collections.Counter(re.findall(r\'(ERROR|WARN|CRITICAL)\', open(sys.argv[1], errors=\'ignore\').read())); [print(k, v) for k, v in c.items()]" data/logs/sample_system.log','python3 -c "import sys; ls=[l.rstrip() for l in open(sys.argv[1], errors=\'ignore\') if \'ERROR\' in l]; print(\'\\n\'.join(ls[-20:]))" /var/log/syslog'] },
+    { id:'python-kb', name:'itsupport_kit (Python CLI)', desc:'Built-in solution knowledge base, ticket triage, runbooks and read-only healthcheck (repo: automation/)', cmds:['cd automation && python -m itsupport_kit kb search <keywords>','python -m itsupport_kit kb show PRN-001','python -m itsupport_kit triage','python -m itsupport_kit healthcheck'] }
   ]}
 };
 
@@ -408,7 +559,7 @@ var KB = [
     ],
     escalation:'Escalate to L2/Endpoint for recurring BSODs, dump analysis, or hardware faults — do not keep re-imaging a machine that BSODs.',
     dataToGather:'Stop code, minidump file, recent driver/Windows updates, SMART and RAM test results.',
-    tools:['eventviewer','powershell','sysinternals','memtest86','crystaldiskinfo'] },
+    tools:['eventviewer','powershell','sysinternals','memtest86','crystaldiskinfo','logscan-cpp','python-log'] },
   { id:'network', platform:'VPN/Network', match:['no internet','wi-fi','wifi','network down','cannot browse','dns','limited connectivity','ethernet','websites will not open'],
     title:'No internet / network connectivity', estimate:'quick',
     l1:[
@@ -425,7 +576,7 @@ var KB = [
     ],
     escalation:'Escalate to L2/Network if a whole site or floor is affected, the gateway is unreachable, or tracert shows an infrastructure hop dropping.',
     dataToGather:'ipconfig /all output, ping/tracert results, whether one user or many, switch/Wi-Fi AP details.',
-    tools:['ping','tracert','nslookup','netstat','wireshark','powershell'] },
+    tools:['ping','tracert','nslookup','netstat','wireshark','powershell','python-net'] },
   { id:'printer', platform:'Windows', match:['printer','print','printing','spooler','offline printer','print queue'],
     title:'Printer offline / jobs not printing', estimate:'quick',
     l1:[
@@ -476,7 +627,7 @@ var KB = [
     ],
     escalation:'Escalate to L2/Applications with the WER report, ProcMon trace and app logs if a clean profile and repair do not resolve it.',
     dataToGather:'App version, Event Viewer 1000/1026 entries, ProcMon trace, crash frequency and trigger.',
-    tools:['eventviewer','sysinternals','powershell','anydesk','teamviewer'] },
+    tools:['eventviewer','sysinternals','powershell','anydesk','teamviewer','logscan-cpp','python-log'] },
   { id:'mac', platform:'macOS', match:['mac','macos','macbook','finder','keychain','cannot connect on mac'],
     title:'macOS connectivity / account issue', estimate:'quick',
     l1:[
@@ -556,6 +707,10 @@ function recommendToolkit(problemText, platform) {
   if (t.indexOf('group') !== -1 || t.indexOf('gpo') !== -1 || t.indexOf('policy') !== -1) bump(['ad','intune'], 2);
   if (t.indexOf('chrome') !== -1) bump(['gws-admin'], 2);
   if (t.indexOf('ticket') !== -1 || t.indexOf('sla') !== -1) bump(['servicenow','jsm','freshservice','zendesk'], 1);
+  if (t.indexOf('log') !== -1 || t.indexOf('event') !== -1 || t.indexOf('crash') !== -1 || t.indexOf('bsod') !== -1) bump(['logscan-cpp','python-log'], 2);
+  if (t.indexOf('python') !== -1 || t.indexOf('script') !== -1 || t.indexOf('automat') !== -1 || t.indexOf('c++') !== -1) bump(['python-net','python-log','python-kb','logscan-cpp'], 3);
+  if (t.indexOf('share') !== -1 || t.indexOf('transfer') !== -1 || t.indexOf('http') !== -1) bump(['python-net'], 2);
+  bump(['logscan-cpp','python-kb'], 1);
   var ranked = Object.keys(scores).map(function(id) { return { id:id, s:scores[id] }; })
     .filter(function(x) { return x.s > 0; })
     .sort(function(a, b) { return b.s - a.s; });
@@ -993,7 +1148,7 @@ function modeBody() {
   var l1 = state.l1.length ? state.l1 : ['We are reviewing the reported behaviour and will confirm the next steps shortly.'];
   var planb = state.planb.length ? state.planb : ['If the first approach does not resolve matters, we will provide alternative steps.'];
   var extra = document.getElementById('custom-notes').value.trim();
-  var sign = '\n\nKind regards,\nIT Service Desk';
+  var sign = '\n\nKind regards,\n' + agentName() + '\n' + agentRole();
   var body = '';
   if (state.mode === 'solution') {
     body = g + '\n\nThank you for your enquiry. We have reviewed the issue you reported and are pleased to provide the resolution steps below.\n';
@@ -1108,12 +1263,13 @@ function workNoteData() {
   var status = state.mode === 'hold' ? 'HOLD — client updated, awaiting next SLA window' : (state.mode === 'planb' ? 'Plan B steps sent to client — awaiting results' : 'Solution steps sent to client — awaiting confirmation');
   var now = cetGmtStamp();
   var next = slaDueStamp();
-  return { rule:rule, ref:ref, used:used, problem:problem, l1:l1, planb:state.planb, custom:custom, status:status, now:now, next:next, escalation:state.escalation, dataToGather:state.dataToGather };
+  var agent = agentName() + ' — ' + agentRole();
+  return { rule:rule, ref:ref, used:used, problem:problem, l1:l1, planb:state.planb, custom:custom, status:status, now:now, next:next, escalation:state.escalation, dataToGather:state.dataToGather, agent:agent };
 }
 
 function formatJsm(d) {
   var s = '*Summary / Issue*\n' + d.problem + '\n\n';
-  s += '*Environment & Sev*\nPlatform: ' + state.platform + ' | ' + d.rule.short + ' (' + d.rule.label + ')\nSLA: response ' + slaDurationText(d.rule.responseMins) + ' / updates ' + slaDurationText(d.rule.updateMins) + '\nTicket ref: ' + d.ref + '\nCaptured: ' + d.now + '\n\n';
+  s += '*Environment & Sev*\nPlatform: ' + state.platform + ' | ' + d.rule.short + ' (' + d.rule.label + ')\nHandled by: ' + d.agent + '\nSLA: response ' + slaDurationText(d.rule.responseMins) + ' / updates ' + slaDurationText(d.rule.updateMins) + '\nTicket ref: ' + d.ref + '\nCaptured: ' + d.now + '\n\n';
   s += '*L1 Diagnostics Performed*\n';
   d.l1.forEach(function(x, i) { s += (i + 1) + '. ' + x + '\n'; });
   if (d.used.length) s += 'Tools used: ' + d.used.join(', ') + '\n';
@@ -1138,7 +1294,7 @@ function formatZendesk(d) {
   if (d.escalation) s += 'Escalate when: ' + d.escalation + '\n';
   if (d.dataToGather) s += 'Collect before handoff: ' + d.dataToGather + '\n';
   if (d.custom) s += 'Notes: ' + d.custom + '\n';
-  s += '----------------------------------------\nLogged: ' + d.now;
+  s += '----------------------------------------\nHandled by: ' + d.agent + '\nLogged: ' + d.now;
   return s;
 }
 function formatFreshservice(d) {
@@ -1153,7 +1309,7 @@ function formatFreshservice(d) {
   if (d.used.length) s += 'Tools used: ' + d.used.join(', ') + '\n';
   s += '\nNEXT-STEP OWNERSHIP\nStatus: ' + d.status + '\n';
   s += 'Next update due: ' + d.next + '\n';
-  s += 'Owner: L1 Service Desk' + (state.estimate === 'extended' ? ' → escalate to L2 per criteria below' : '') + '\n';
+  s += 'Owner: ' + agentName() + ' (' + agentRole() + ')' + (state.estimate === 'extended' ? ' → escalate to L2 per criteria below' : '') + '\n';
   if (d.escalation) s += 'Escalate when: ' + d.escalation + '\n';
   if (d.custom) s += 'Notes: ' + d.custom + '\n';
   return s;
@@ -1429,6 +1585,207 @@ function toast(msg) {
   toastTimer = setTimeout(function() { t.classList.add('hidden'); }, 2600);
 }
 
+/* ================= AGENT IDENTITY & AVATAR ================= */
+
+var AVATAR_SVG = '<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" fill="#10150d"/><circle cx="32" cy="34" r="15" fill="#caa27e"/><path d="M18 28 q2-12 14-12 q12 0 14 12 q-6-6-14-6 q-8 0-14 6" fill="#6b4f3a"/><circle cx="26" cy="33" r="5.2" fill="none" stroke="#cbb06a" stroke-width="1.4"/><circle cx="39" cy="33" r="5.2" fill="none" stroke="#cbb06a" stroke-width="1.4"/><path d="M31 33 h3" stroke="#cbb06a" stroke-width="1.4"/><path d="M21 33 h-4 M44 33 h4" stroke="#cbb06a" stroke-width="1.2"/><circle cx="26" cy="33" r="1.4" fill="#241a12"/><circle cx="39" cy="33" r="1.4" fill="#241a12"/><path d="M29 42 q3 1.5 6 0" stroke="#8a6a50" stroke-width="1.2" fill="none"/><rect x="34" y="42.5" width="9" height="2.6" rx="1.2" transform="rotate(-8 34 42.5)" fill="#5d4a33"/><circle cx="43" cy="41.6" r="1.2" fill="#a855f7"/><path d="M45 40 q3-2 4-5 M46.5 41 q3-3 4.5-7" stroke="#9cb389" stroke-width="0.9" fill="none" opacity="0.5"/><path d="M10 64 q4-14 22-14 q18 0 22 14 z" fill="#2a3520"/><path d="M24 51 l8 6 8-6" fill="none" stroke="#1a2214" stroke-width="1.6"/><path d="M27 64 q5-6 10-6 q5 0 10 6" fill="#caa27e" opacity="0.9"/></svg>';
+
+function agentName() { return localStorage.getItem('itscc_agent_name') || 'Agent Bungo'; }
+function agentRole() { return localStorage.getItem('itscc_agent_role') || 'Senior L1/L2 European Support Specialist'; }
+function applyAgentIdentity() {
+  document.getElementById('agent-name-input').value = agentName();
+  document.getElementById('agent-role-input').value = agentRole();
+  document.getElementById('chat-pill-name').textContent = agentName();
+  document.getElementById('chat-head-name').textContent = agentName();
+  document.getElementById('chat-head-role').textContent = agentRole();
+}
+['agent-name-input','agent-role-input'].forEach(function(id) {
+  document.getElementById(id).addEventListener('input', function() {
+    localStorage.setItem(id === 'agent-name-input' ? 'itscc_agent_name' : 'itscc_agent_role', this.value.trim());
+    applyAgentIdentity();
+    renderWorkNote();
+    refreshEmailLive();
+  });
+});
+function applyAvatar() {
+  var saved = localStorage.getItem('itscc_agent_avatar');
+  document.querySelectorAll('.agent-img').forEach(function(el) { el.classList.toggle('hidden', !saved); if (saved) el.src = saved; });
+  document.querySelectorAll('.agent-svg').forEach(function(el) { el.classList.toggle('hidden', !!saved); el.innerHTML = AVATAR_SVG; });
+}
+document.getElementById('avatar-file').addEventListener('change', function() {
+  var f = this.files && this.files[0];
+  if (!f) return;
+  var reader = new FileReader();
+  reader.onload = function() {
+    var img = new Image();
+    img.onload = function() {
+      var c = document.createElement('canvas');
+      var s = Math.min(1, 256 / Math.max(img.width, img.height));
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      try { localStorage.setItem('itscc_agent_avatar', c.toDataURL('image/jpeg', 0.85)); }
+      catch (e) { toast('Image too large for browser storage'); return; }
+      applyAvatar();
+      toast('Agent avatar saved');
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(f);
+});
+function clearAvatar() { localStorage.removeItem('itscc_agent_avatar'); applyAvatar(); toast('SVG avatar restored'); }
+
+/* ================= SIDEBAR & SCROLL-SPY ================= */
+
+function isDesktop() { return window.innerWidth >= 1280; }
+function layoutSidebar() {
+  var b = document.body;
+  if (isDesktop()) {
+    b.classList.add('sb-desktop');
+    document.getElementById('sidebar').classList.remove('sb-mobile-open');
+    document.getElementById('sidebar-ov').classList.add('hidden');
+  } else {
+    b.classList.remove('sb-desktop', 'sb-mini');
+  }
+}
+function toggleSidebar() {
+  var b = document.body;
+  if (isDesktop()) {
+    b.classList.toggle('sb-mini');
+  } else {
+    var open = document.getElementById('sidebar').classList.toggle('sb-mobile-open');
+    document.getElementById('sidebar-ov').classList.toggle('hidden', !open);
+  }
+}
+var SPY_SECTIONS = ['sec-hero','sec-analyzer','solution-card','toolkit-card','sec-email','sec-itsm'];
+function spyScroll() {
+  var current = SPY_SECTIONS[0];
+  SPY_SECTIONS.forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el && el.getBoundingClientRect().top <= 140) current = id;
+  });
+  document.querySelectorAll('.sb-link[data-sec]').forEach(function(a) {
+    a.classList.toggle('active', a.dataset.sec === current);
+  });
+}
+window.addEventListener('scroll', spyScroll, { passive:true });
+window.addEventListener('resize', layoutSidebar);
+
+/* ================= QUICK TICKET PRESETS ================= */
+
+var PRESETS = {
+  vpn809: { sev:2, platform:'VPN/Network', text:'Since this morning I cannot connect to the VPN from my Windows laptop. The client fails with error 809 before asking for credentials. My colleague on the same floor connects fine. I have a client call at 14:00 CET.' },
+  mfa: { sev:3, platform:'Account/MFA', text:'I got a new phone over the weekend and now my 2-step verification codes no longer work. I am locked out of my account and my authenticator app shows nothing for work.' },
+  outlook: { sev:3, platform:'Microsoft 365/Email', text:'Outlook has been stuck on "Trying to connect" since yesterday afternoon. Webmail works fine in the browser. I have already restarted but it hangs at the same place.' },
+  bsod: { sev:2, platform:'Windows', text:'My workstation has blue-screened three times today with a stop code mentioning a driver. It reboots itself and sometimes happens right after login. Nothing was installed recently that I know of.' }
+};
+function loadPreset(id) {
+  var p = PRESETS[id];
+  if (!p) return;
+  document.getElementById('problem-input').value = p.text;
+  document.getElementById('platform-select').value = p.platform;
+  document.getElementById('sev-select').value = String(p.sev);
+  state.ticketRef = autoTicketRef();
+  analyzeProblem();
+  toast('Preset loaded — analysis running');
+  if (!isDesktop()) toggleSidebar();
+}
+
+/* ================= FLOATING AGENT CHAT ================= */
+
+var chatLog = [];
+function toggleChat(open) {
+  document.getElementById('chat-pill').classList.toggle('hidden', open);
+  document.getElementById('chat-panel').classList.toggle('hidden', !open);
+  if (open) {
+    if (!chatLog.length) {
+      botReply('Hello, I am ' + agentName() + ' — ' + agentRole() + '. I can summarise the active ticket, suggest CLI checks, draft an SLA hold update or check escalation rules. Ask me anything — I work with or without the Mistral API.\n\nTip: analyse a problem first so my answers are tailored to it.');
+    }
+    document.getElementById('chat-input').focus();
+  }
+}
+function renderChat() {
+  var box = document.getElementById('chat-msgs');
+  box.innerHTML = chatLog.map(function(m, i) {
+    var actions = m.role === 'bot'
+      ? '<div class="flex gap-1.5 mt-1.5"><button onclick="chatToAnalyzer(' + i + ')" class="chat-chip">→ Send to Problem Analyzer</button><button onclick="copyToClipboard(chatLog[' + i + '].text);toast(\'Reply copied\')" class="chat-chip">⧉ Copy Reply</button></div>'
+      : '';
+    return '<div class="chat-msg ' + (m.role === 'bot' ? 'bot' : 'user') + '">' + esc(m.text) + actions + '</div>';
+  }).join('');
+  box.scrollTop = box.scrollHeight;
+}
+function botReply(text) {
+  chatLog.push({ role:'bot', text:text });
+  renderChat();
+}
+function ticketContext() {
+  if (!state.problem) return 'No active ticket yet — the user has not run an analysis.';
+  return 'Active ticket ' + (state.ticketRef || '(unsaved)') + ' | ' + SEV_RULES[state.sev].short + ' | Platform: ' + state.platform + ' | Estimate: ' + state.estimate + ' | Issue: ' + state.problem.slice(0, 400) + ' | Next SLA update: ' + slaDueStamp() + ' | Tools selected: ' + (state.tools.join(', ') || 'none');
+}
+async function chatSend() {
+  var input = document.getElementById('chat-input');
+  var q = input.value.trim();
+  if (!q) return;
+  input.value = '';
+  chatLog.push({ role:'user', text:q });
+  renderChat();
+  var key = localStorage.getItem('mistral_api_key');
+  if (key) {
+    try {
+      var model = localStorage.getItem('mistral_model') || 'mistral-small-latest';
+      var res = await fetch('https://api.mistral.ai/v1/chat/completions', {
+        method:'POST',
+        headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + key },
+        body: JSON.stringify({
+          model:model,
+          messages:[
+            { role:'system', content:'You are ' + agentName() + ', ' + agentRole() + ' on a tactical IT support command desk. Answer concisely (max ~180 words), tactical and practical, British English. Current desk context: ' + ticketContext() },
+            { role:'user', content:q }
+          ],
+          temperature:0.4, max_tokens:400
+        })
+      });
+      if (!res.ok) throw new Error('api ' + res.status);
+      var data = await res.json();
+      botReply(data.choices[0].message.content.trim() || '(empty reply)');
+      return;
+    } catch (e) { botReply('[Mistral unavailable — offline responder engaged]'); }
+  }
+  botReply(offlineChat(q));
+}
+function chatQuick(kind) { document.getElementById('chat-input').value = kind === 'cli' ? 'suggest CLI checks' : kind === 'hold' ? 'draft an SLA hold update' : kind === 'escalation' ? 'check escalation rules' : 'summarize the current ticket'; chatSend(); }
+function offlineChat(q) {
+  var t = q.toLowerCase();
+  if (t.indexOf('summar') !== -1) {
+    if (!state.problem) return 'No active ticket yet. Paste a client issue into the Problem Analyzer (or use a sidebar preset) and I can summarise it, including severity, SLA due time and selected tools.';
+    var used = state.tools.filter(function(id) { return state.usedTools[id]; }).map(function(id) { return toolById(id).name; });
+    return 'TICKET BRIEF\n' + (state.ticketRef || '(unsaved)') + ' | ' + SEV_RULES[state.sev].short + ' | ' + state.platform + '\nIssue: ' + state.problem.slice(0, 300) + '\nEstimate: ' + (state.estimate === 'quick' ? 'Quick Fix (5–15 min)' : 'Extended Investigation (1+ h / L2)') + '\nNext SLA update due: ' + slaDueStamp() + '\nTools ticked: ' + (used.join(', ') || 'none yet') + '\nL1 steps queued: ' + state.l1.length + ' | Plan B steps: ' + state.planb.length;
+  }
+  if (t.indexOf('cli') !== -1 || t.indexOf('command') !== -1 || t.indexOf('check') !== -1) {
+    var lines = [];
+    state.tools.filter(function(id) { return state.usedTools[id]; }).forEach(function(id) {
+      var tool = toolById(id);
+      if (tool && tool.cmds.length) { lines.push('# ' + tool.name); tool.cmds.forEach(function(c) { lines.push(c); }); }
+    });
+    if (!lines.length) lines.push('No CLI-bearing tools ticked yet. Tick PowerShell, Network or the C++/Python tools in the L2 Toolkit, then ask again — or use the "Copy Diagnostic CLI Commands" button there.');
+    return 'SUGGESTED CLI CHECKS\n' + lines.join('\n') + '\n\nPython fallbacks: python3 -m http.server 8000 (share files), logscan for log triage, itsupport_kit healthcheck.';
+  }
+  if (t.indexOf('hold') !== -1 || t.indexOf('sla') !== -1) {
+    return 'DRAFT SLA HOLD UPDATE\n\nDear Colleague,\n\nI am writing to confirm that your issue remains under active investigation and has not been forgotten. Our next update is due by ' + slaDueStamp() + ', or sooner if the situation changes.\n\nIf anything changes on your side in the meantime — new error messages, successful steps, or a change in impact — please reply and it will be attached to the ticket immediately.\n\nKind regards,\n' + agentName() + '\n' + agentRole();
+  }
+  if (t.indexOf('escalat') !== -1 || t.indexOf('l2') !== -1) {
+    return 'ESCALATION RULES\n' + (state.escalation ? 'For this ticket: ' + state.escalation : 'No specific criteria captured yet — run an analysis first.') + (state.dataToGather ? '\n\nGather before handoff: ' + state.dataToGather : '') + '\n\nGeneral rule: escalate when the Sev SLA is at risk, when the fault affects multiple users, or when the fix requires server-side or vendor access.';
+  }
+  var match = null, best = 0;
+  KB.forEach(function(e) { var sc = 0; e.match.forEach(function(k) { if (t.indexOf(k) !== -1) sc += 2; }); if (sc > best) { best = sc; match = e; } });
+  if (match) return 'KB MATCH: ' + match.title + '\n\nFirst steps:\n' + match.l1.slice(0, 3).map(function(s, i) { return (i + 1) + '. ' + s; }).join('\n') + '\n\nOpen the full playbook via "Analyze & Solve Problem" with this issue pasted in.';
+  return 'I can help with: "summarize current ticket", "suggest CLI checks", "draft SLA hold update", "check escalation rules" — or any IT problem keyword (VPN, MFA, BSOD, Outlook, printer, network, hardware). For deep answers, set a Mistral API key in the ⚙ modal and I will use it automatically.';
+}
+function chatToAnalyzer(i) {
+  var text = chatLog[i] ? chatLog[i].text : '';
+  document.getElementById('problem-input').value = state.problem ? state.problem + '\n\n[Agent note] ' + text : text;
+  document.getElementById('sec-analyzer').scrollIntoView({ behavior:'smooth' });
+  toast('Sent to Problem Analyzer — review and click Analyze');
+}
+
 /* ================= INIT ================= */
 
 tickClocks();
@@ -1440,6 +1797,18 @@ renderTickets();
 state.ticketRef = autoTicketRef();
 document.getElementById('ticket-ref').value = state.ticketRef;
 renderWorkNote();
+applyAgentIdentity();
+applyAvatar();
+layoutSidebar();
+spyScroll();
+setInterval(function() {
+  var h = document.getElementById('eu-hours-badge').textContent;
+  document.getElementById('sb-hours').textContent = h;
+  document.getElementById('hero-hours').textContent = h;
+  document.getElementById('sb-tickets').textContent = document.getElementById('ticket-count').textContent;
+  document.getElementById('hero-tickets').textContent = document.getElementById('ticket-count').textContent;
+  document.getElementById('hero-engine').textContent = localStorage.getItem('mistral_api_key') ? ('Mistral ' + (localStorage.getItem('mistral_model') || 'mistral-small-latest')) : 'offline';
+}, 1000);
 </script>
 </body>
 </html>
