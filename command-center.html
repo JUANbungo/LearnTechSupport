@@ -39,7 +39,7 @@
     linear-gradient(#cbb06a,#cbb06a) right 0 bottom 0/14px 2px no-repeat,
     linear-gradient(#cbb06a,#cbb06a) right 0 bottom 0/2px 14px no-repeat; }
   .pill { border:1px solid var(--olive-3); background:#0d1209; transition:all .15s ease; }
-  .pill.on { background:#241a33; color:var(--blood-lt); border-color:var(--blood); font-weight:700; box-shadow:var(--glow); }
+  .pill.on { background:linear-gradient(180deg,#3d1f61,#241238); color:#d8b4fe; border-color:#a855f7; font-weight:700; box-shadow:var(--glow); }
   .pill:hover { border-color:var(--blood); }
   .glow { box-shadow:var(--glow); }
   .drip-divider { height:14px; background-repeat:repeat-x; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='18'%3E%3Cpath d='M0 6 Q100 2 200 6 T400 6' stroke='%235d6e52' stroke-width='2' fill='none'/%3E%3Cpath d='M60 8 q3 8 0 13 q-3 -4 0 -13' fill='%23a855f7'/%3E%3Cpath d='M180 8 q2 6 0 10 q-2 -3 0 -10' fill='%237e22ce'/%3E%3Cpath d='M300 8 q3 9 0 14 q-3 -5 0 -14' fill='%23c084fc'/%3E%3C/svg%3E"); }
@@ -96,23 +96,24 @@
   #matrix-layer img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
   body.matrix-off #matrix-layer { opacity:0; visibility:hidden; }
   .site-main { position:relative; z-index:10; }
-  body > header { background-image:url('./hud/hud-header-bar.png'); background-size:100% 100%; }
+  body > header { background:linear-gradient(180deg, rgba(23,31,19,.97), rgba(16,21,13,.98)); }
+  body > header .pill { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
   #sidebar { background-color:var(--olive-1); background-image:url('./sidebars/sidebar-panel-bg.png'); background-size:248px auto; background-repeat:repeat-y; }
   .sb-link.active { background:url('./sidebars/sidebar-nav-active.png') center/100% 100% no-repeat; color:#c084fc; }
   .avatar-wrap { position:relative; display:inline-block; }
   .hud-ring { position:absolute; inset:-6px; width:calc(100% + 12px); height:calc(100% + 12px); pointer-events:none; z-index:2; }
   .hud-ring-sm { inset:-4px; width:calc(100% + 8px); height:calc(100% + 8px); }
   #sec-hero::before { content:''; position:absolute; inset:0; pointer-events:none; background:url('./hud/hud-corner-brackets.png') center/100% 100% no-repeat; opacity:.85; z-index:1; }
-  .ic { width:16px; height:16px; display:inline-block; vertical-align:-3px; margin-right:4px; }
-  .btn-blood { background:url('./buttons/btn-primary-blood.png') center/100% 100% no-repeat; color:#f3e8ff; font-weight:700; border:1px solid rgba(168,85,247,0.5); transition:all .15s; }
-  .btn-blood:hover { box-shadow:0 0 20px rgba(168,85,247,0.45); filter:brightness(1.1); }
-  .btn-gold { background:url('./buttons/btn-olive-gold.png') center/100% 100% no-repeat; color:#f5eeda; font-weight:700; border:1px solid rgba(203,176,106,0.5); transition:all .15s; }
-  .btn-gold:hover { box-shadow:0 0 18px rgba(203,176,106,0.35); filter:brightness(1.08); }
-  .btn-danger { background:url('./buttons/btn-danger-purge.png') center/100% 100% no-repeat; color:#ffd9d9; font-weight:700; border:1px solid rgba(220,80,80,0.45); transition:all .15s; }
-  .btn-danger:hover { box-shadow:0 0 16px rgba(220,80,80,0.4); }
-  button.pill { background-image:url('./buttons/btn-tactical-dark.png'); background-size:100% 100%; background-position:center; background-repeat:no-repeat; }
-  #mode-pills button.pill:not(.on), #itsm-pills button.pill:not(.on) { background-image:url('./buttons/pill-tab-idle.png'); }
-  .pill.on { background-image:url('./buttons/pill-tab-active.png'); background-color:transparent; color:#c084fc; }
+  .ic { width:16px; height:16px; flex:none; }
+  button, label.btn-gold { display:inline-flex; align-items:center; justify-content:center; gap:6px; transition:all .15s ease; }
+  button:hover { border-color:rgba(168,85,247,0.65); box-shadow:0 0 14px rgba(168,85,247,0.35); }
+  .btn-blood { background:linear-gradient(180deg,#3d1f61,#251238); color:#f3e8ff; font-weight:700; border:1px solid rgba(168,85,247,0.55); }
+  .btn-blood:hover { background:linear-gradient(180deg,#4e2777,#2e1650); border-color:#c084fc; box-shadow:0 0 18px rgba(168,85,247,0.5); }
+  .btn-gold { background:linear-gradient(180deg,#2e3820,#1d2513); color:#efe6c8; font-weight:700; border:1px solid rgba(203,176,106,0.45); }
+  .btn-gold:hover { border-color:#cbb06a; box-shadow:0 0 16px rgba(203,176,106,0.3); }
+  .btn-danger { background:linear-gradient(180deg,#38160f,#241010); color:#ffd9d9; font-weight:700; border:1px solid rgba(220,80,80,0.4); }
+  .btn-danger:hover { border-color:#f87171; box-shadow:0 0 14px rgba(220,80,80,0.4); }
+  button.pill { background:#0d1209; }
   .tskin { display:inline-block; width:34px; height:18px; background:url('./buttons/toggle-switch-off.png') center/100% 100% no-repeat; }
   input:checked + .tskin { background-image:url('./buttons/toggle-switch-on.png'); }
   #chat-panel { background:url('./hud/hud-chat-window.png') center/100% 100% no-repeat, rgba(14,19,11,0.95); }
@@ -360,7 +361,7 @@
       </div>
       <div class="flex items-center gap-2 mb-2">
         <span id="itsm-hint" class="text-[11px] text-slate-500"></span>
-        <button onclick="copyWorkNote()" class="ml-auto btn-gold rounded-lg px-3 py-1.5 text-xs">📋 Copy Work Note</button>
+        <button onclick="copyWorkNote()" class="ml-auto btn-gold rounded-lg px-3 py-1.5 text-xs"><img src="./icons/icon-clipboard.svg" class="ic"> Copy Work Note</button>
       </div>
       <textarea id="worknote-output" readonly rows="16" class="w-full rounded-lg p-2 text-xs font-mono"></textarea>
     </div>
@@ -380,7 +381,7 @@
     <button onclick="toggleDrawer()" class="ml-auto pill rounded px-2 py-1 text-xs hover:border-sky-500">✕ Close</button>
   </div>
   <div class="px-4 py-2 border-b border-edge flex flex-wrap gap-2">
-    <button onclick="saveActiveTicket()" class="btn-blood rounded-lg px-3 py-1.5 text-xs">💾 Save current analysis as ticket</button>
+    <button onclick="saveActiveTicket()" class="btn-blood rounded-lg px-3 py-1.5 text-xs"><img src="./icons/icon-save.svg" class="ic"> Save current analysis as ticket</button>
     <button onclick="clearTickets()" class="btn-danger rounded-lg px-3 py-1.5 text-xs">Clear all</button>
   </div>
   <div id="ticket-list" class="flex-1 overflow-y-auto p-3 space-y-2 text-xs"></div>
