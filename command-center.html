@@ -1016,7 +1016,7 @@ function modeBody() {
     if (used.length) body += '\n\nDiagnostics completed so far: ' + used.join(', ') + '.';
   }
   if (state.remoteMacro) body += state.remoteMacro;
-  if (extra) body += '\n\nAdditional information: ' + extra;
+  if (extra) body += '\n\nADDITIONAL INFORMATION\n' + extra;
   body += '\n\nFor reference, your ticket number is ' + ref + ' and the current severity classification is ' + rule.short + '. If you wish to add further information, please reply to this email quoting the ticket number.' + sign;
   return body;
 }
@@ -1038,7 +1038,9 @@ async function generateEmail() {
   if (key) {
     try {
       var model = localStorage.getItem('mistral_model') || 'mistral-small-latest';
-      var prompt = 'Rewrite the following client email so it is polished, formal, polite British/European enterprise IT support style (apologise, behaviour, whilst, prioritised, enquire). Keep the ticket reference, severity, any timestamps in CET/GMT, all factual steps and structure. Return only the email body.\n\n' + body;
+      var customNotes = document.getElementById('custom-notes').value.trim();
+      var customLine = customNotes ? '\n\nThe client email must include an "ADDITIONAL INFORMATION" section conveying exactly this instruction: "' + customNotes + '".' : '';
+      var prompt = 'Rewrite the following client email so it is polished, formal, polite British/European enterprise IT support style (apologise, behaviour, whilst, prioritised, enquire). Keep the ticket reference, severity, any timestamps in CET/GMT, all factual steps and structure.' + customLine + ' Return only the email body.\n\n' + body;
       var res = await fetch('https://api.mistral.ai/v1/chat/completions', {
         method:'POST',
         headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + key },
@@ -1198,8 +1200,25 @@ function copyWorkNote() {
 }
 
 ['custom-notes','client-name','ticket-ref'].forEach(function(id) {
-  document.getElementById(id).addEventListener('input', function() { renderWorkNote(); });
+  document.getElementById(id).addEventListener('input', function() {
+    renderWorkNote();
+    refreshEmailLive();
+  });
 });
+
+var liveRefreshTimer = null;
+function refreshEmailLive() {
+  if (document.getElementById('email-output').classList.contains('hidden')) return;
+  clearTimeout(liveRefreshTimer);
+  liveRefreshTimer = setTimeout(function() {
+    state.ticketRef = document.getElementById('ticket-ref').value.trim() || state.ticketRef;
+    var newBody = modeBody();
+    state.emailBody = newBody;
+    document.getElementById('email-body').value = newBody;
+    document.getElementById('email-subject').value = emailSubject();
+    renderWorkNote();
+  }, 400);
+}
 
 /* ================= TICKET QUEUE (localStorage) ================= */
 
