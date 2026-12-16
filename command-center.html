@@ -39,6 +39,7 @@
   .pill:hover, .toolchip:hover { background:#261738; border-color:#a855f7; color:#e9d5ff; box-shadow:0 0 14px rgba(168,85,247,0.35); }
   .glow { box-shadow:var(--glow); }
   textarea, input, select { background:#0d1209; border:1px solid var(--olive-3); color:var(--sage); }
+  #email-body { white-space:pre-wrap; line-height:1.6; }
   textarea:focus, input:focus, select:focus { outline:1px solid var(--blood); box-shadow:var(--glow); }
   .toolchip { cursor:pointer; user-select:none; transition:all .15s ease; }
   .toolchip:hover { border-color:var(--blood); }
@@ -1315,6 +1316,10 @@ function clientCommandSection() {
   return s;
 }
 
+function emailSignOff() {
+  return '\n\nYour Agent,\n\n' + agentName() + '\nIT Support Specialist | L1 & L2 Service Desk';
+}
+
 function modeBody() {
   var ref = state.ticketRef || autoTicketRef();
   var rule = SEV_RULES[state.sev];
@@ -1324,31 +1329,31 @@ function modeBody() {
   var l1 = state.l1.length ? state.l1 : ['We are reviewing the reported behaviour and will confirm the next steps shortly.'];
   var planb = state.planb.length ? state.planb : ['If the first approach does not resolve matters, we will provide alternative steps.'];
   var extra = document.getElementById('custom-notes').value.trim();
-  var sign = '\n\nKind regards,\n' + agentName() + '\n' + agentRole();
+  var sign = emailSignOff();
   var body = '';
   if (state.mode === 'solution') {
-    body = g + '\n\nThank you for your enquiry. We have reviewed the issue you reported and are pleased to provide the resolution steps below.\n';
+    body = g + '\n\nThank you for contacting IT Support. We have reviewed the issue you reported regarding "' + (state.problem ? problem : 'the reported issue') + '" and outlined the initial troubleshooting steps below.';
     body += clientProblemParagraph();
-    body += '\n\nRESOLUTION STEPS\n';
+    body += '\n\nRESOLUTION STEPS\nPlease follow these steps in order and let us know the outcome of each:\n\n';
     l1.forEach(function(s, i) { body += (i + 1) + '. ' + s + '\n'; });
     body += clientCommandSection();
-    body += '\nOnce you have completed these steps, please confirm whether the issue is resolved. Should the behaviour persist, we will prioritise a follow-up and consider the alternative approach outlined by our engineering team.';
+    body += '\nOnce you have completed these steps, please confirm whether the issue is resolved. Should the behaviour persist, we will prioritise a follow-up and escalate to our L2 engineering queue.';
   } else if (state.mode === 'planb') {
-    body = g + '\n\nThank you for your patience whilst we investigated the issue further. Unfortunately, the initial resolution steps have not fully resolved the matter, so we would be grateful if you could try the following alternative diagnostic steps.\n';
+    body = g + '\n\nThank you for your patience whilst we investigated the issue further. Unfortunately, the initial resolution steps have not fully resolved the matter, so we would be grateful if you could try the following alternative diagnostic steps.';
     body += clientProblemParagraph();
-    body += '\n\nALTERNATIVE STEPS\n';
+    body += '\n\nALTERNATIVE STEPS\nPlease follow these steps in order and let us know the outcome of each:\n\n';
     planb.forEach(function(s, i) { body += (i + 1) + '. ' + s + '\n'; });
     body += clientCommandSection();
     body += '\nTo assist us further, please reply with any relevant screenshots or log files, and confirm the exact wording of any error message you see.';
   } else {
-    body = g + '\n\nI am writing to provide you with an update regarding your ticket. Your issue has been prioritised and is currently under investigation by our engineering team. I would like to reassure you that this matter is being actively worked on.\n';
+    body = g + '\n\nI am writing to provide you with an update regarding your ticket. Your issue has been prioritised and is currently under investigation by our engineering team. I would like to reassure you that this matter is being actively worked on.';
     body += clientProblemParagraph();
     body += '\n\nOur next update will follow by ' + slaDueStamp() + ', or sooner should the situation change. We apologise for any inconvenience whilst this work is carried out and thank you for your continued patience.';
     if (used.length) body += '\n\nDiagnostics completed so far: ' + used.join(', ') + '.';
   }
   if (state.remoteMacro) body += state.remoteMacro;
   if (extra) body += '\n\nADDITIONAL INFORMATION\n' + extra;
-  body += '\n\nFor reference, your ticket number is ' + ref + ' and the current severity classification is ' + rule.short + '. If you wish to add further information, please reply to this email quoting the ticket number.' + sign;
+  body += '\n\nTICKET REFERENCE\n\u2022 Ticket Number: ' + ref + '\n\u2022 Severity Level: ' + rule.short + '\n\nIf you have any additional details or screenshots, please reply directly to this email quoting your ticket number.' + sign;
   return body;
 }
 
@@ -1371,7 +1376,7 @@ async function generateEmail() {
       var model = localStorage.getItem('mistral_model') || 'mistral-small-latest';
       var customNotes = document.getElementById('custom-notes').value.trim();
       var customLine = customNotes ? '\n\nThe client email must include an "ADDITIONAL INFORMATION" section conveying exactly this instruction: "' + customNotes + '".' : '';
-      var prompt = 'Rewrite the following client email so it is polished, formal, polite British/European enterprise IT support style (apologise, behaviour, whilst, prioritised, enquire). Keep the ticket reference, severity, any timestamps in CET/GMT, all factual steps and structure.' + customLine + ' Return only the email body.\n\n' + body;
+      var prompt = 'Rewrite the following client email so it is polished, formal, polite British/European enterprise IT support style (apologise, behaviour, whilst, prioritised, enquire). Keep the ticket reference, severity, any timestamps in CET/GMT, all factual steps and structure. Keep the section headers in UPPERCASE on their own line, keep blank lines between sections, keep numbered steps one per line, and keep the closing signature block exactly as provided.' + customLine + ' Return only the email body.\n\n' + body;
       var res = await fetch('https://api.mistral.ai/v1/chat/completions', {
         method:'POST',
         headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + key },
@@ -1380,7 +1385,7 @@ async function generateEmail() {
       if (res.ok) {
         var data = await res.json();
         var polished = data.choices[0].message.content.trim();
-        if (polished) body = polished;
+        if (polished) body = polished.replace(/\r\n/g, '\n');
       }
     } catch (e) { toast('Mistral polish skipped — template used'); }
   }
@@ -1403,18 +1408,21 @@ function validRecipient() {
 function cleanHeader(v) {
   return String(v || '').replace(/[\r\n]+/g, ' ').slice(0, 1800);
 }
+function cleanBody(v) {
+  return String(v || '').replace(/\r?\n/g, '\r\n');
+}
 function openMailto() {
   var to = validRecipient();
   if (!to) return;
   var subject = encodeURIComponent(cleanHeader(state.emailSubject || document.getElementById('email-subject').value || ''));
-  var body = encodeURIComponent(cleanHeader(state.emailBody || document.getElementById('email-body').value || ''));
+  var body = encodeURIComponent(cleanBody(state.emailBody || document.getElementById('email-body').value || ''));
   window.location.href = 'mailto:' + to + '?subject=' + subject + '&body=' + body;
 }
 function openGmail() {
   var to = validRecipient();
   if (!to) return;
   var subject = encodeURIComponent(cleanHeader(state.emailSubject || document.getElementById('email-subject').value || ''));
-  var body = encodeURIComponent(cleanHeader(state.emailBody || document.getElementById('email-body').value || ''));
+  var body = encodeURIComponent(cleanBody(state.emailBody || document.getElementById('email-body').value || ''));
   window.open('https://mail.google.com/mail/?view=cm&fs=1&tf=1&to=' + encodeURIComponent(to) + '&su=' + subject + '&body=' + body, '_blank', 'noopener,noreferrer');
   toast('Opened Gmail compose — check the draft, long bodies may be truncated');
 }
@@ -1422,7 +1430,7 @@ function openYahoo() {
   var to = validRecipient();
   if (!to) return;
   var subject = encodeURIComponent(cleanHeader(state.emailSubject || document.getElementById('email-subject').value || ''));
-  var body = encodeURIComponent(cleanHeader(state.emailBody || document.getElementById('email-body').value || ''));
+  var body = encodeURIComponent(cleanBody(state.emailBody || document.getElementById('email-body').value || ''));
   window.open('https://compose.mail.yahoo.com/?to=' + encodeURIComponent(to) + '&subject=' + subject + '&body=' + body, '_blank', 'noopener,noreferrer');
   toast('Opened Yahoo Mail compose — check the draft, long bodies may be truncated');
 }
@@ -2082,7 +2090,7 @@ function gateAnswer() {
 }
 function holdAnswer() {
   var used = state.tools.filter(function(id) { return state.usedTools[id]; }).map(function(id) { return toolById(id).name; });
-  return '**Client / Ticket Update — SLA Hold (ready to send)**\n\nDear Colleague,\n\nThank you for your patience whilst we continue to investigate. Your issue remains under active investigation and has not been forgotten. Our next update is due by ' + slaDueStamp() + ', or sooner if the situation changes.\n\nIf anything changes on your side in the meantime — new error messages, successful steps, or a change in impact — please reply and it will be attached to ' + (state.ticketRef || 'the ticket') + ' immediately.\n\nKind regards,\n' + agentName() + '\n' + agentRole() + '\n\n**ITSM internal note:** ' + (state.problem ? 'Ticket ' + (state.ticketRef || '(unsaved)') + ' | ' + SEV_RULES[state.sev].short + ' | L1 steps queued: ' + state.l1.length + ' | tools engaged: ' + (used.join(', ') || 'none yet') : 'no active ticket yet — run an analysis first for a tailored note.') + '\n\nUse `Use in Email` below to drop this straight into the Email Responder notes.';
+  return '**Client / Ticket Update — SLA Hold (ready to send)**\n\nDear Colleague,\n\nThank you for your patience whilst we continue to investigate. Your issue remains under active investigation and has not been forgotten. Our next update is due by ' + slaDueStamp() + ', or sooner if the situation changes.\n\nIf anything changes on your side in the meantime — new error messages, successful steps, or a change in impact — please reply and it will be attached to ' + (state.ticketRef || 'the ticket') + ' immediately.' + emailSignOff() + '\n\n**ITSM internal note:** ' + (state.problem ? 'Ticket ' + (state.ticketRef || '(unsaved)') + ' | ' + SEV_RULES[state.sev].short + ' | L1 steps queued: ' + state.l1.length + ' | tools engaged: ' + (used.join(', ') || 'none yet') : 'no active ticket yet — run an analysis first for a tailored note.') + '\n\nUse `Use in Email` below to drop this straight into the Email Responder notes.';
 }
 function briefAnswer() {
   if (!state.problem) return '**Ticket Brief**\n\nNo active ticket yet. Paste a client issue into the Problem Analyzer (or use a sidebar preset) and I can summarise severity, SLA due time, playbook and selected tools.';
