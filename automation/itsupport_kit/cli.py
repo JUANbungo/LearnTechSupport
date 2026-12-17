@@ -1,11 +1,13 @@
 """Command line interface of the IT support automation toolkit.
 
 Usage examples:
+  python -m itsupport_kit solve
+  python -m itsupport_kit solve "printer shows offline and nothing prints"
   python -m itsupport_kit kb list
-  python -m itsupport_kit kb search printer offline
   python -m itsupport_kit kb show PRN-001
-  python -m itsupport_kit client PRN-001
   python -m itsupport_kit triage
+  python -m itsupport_kit email reply
+  python -m itsupport_kit email wait
   python -m itsupport_kit runbook l1-morning
   python -m itsupport_kit healthcheck
   python -m itsupport_kit draft --solution PRN-001
@@ -18,6 +20,34 @@ from . import runbooks as rb
 from . import triage as tr
 from . import healthcheck as hc
 from . import ai_draft as ai
+from . import solver as sv
+from . import emailer as em
+
+
+def read_multiline(label):
+    print(label + " (finish with an empty line):")
+    lines = []
+    while True:
+        try:
+            line = input()
+        except EOFError:
+            break
+        if not line.strip():
+            break
+        lines.append(line)
+    return " ".join(lines)
+
+
+def cmd_solve(args):
+    if args.text:
+        text = " ".join(args.text)
+    else:
+        text = read_multiline("Paste the client problem")
+    if not text:
+        print("No problem text entered.")
+        return
+    print("")
+    sv.print_plan(text)
 
 
 def cmd_kb(args):
@@ -66,17 +96,7 @@ def cmd_client(args):
 
 
 def cmd_triage(args):
-    print("Paste the ticket text (finish with an empty line):")
-    lines = []
-    while True:
-        try:
-            line = input()
-        except EOFError:
-            break
-        if not line.strip():
-            break
-        lines.append(line)
-    text = " ".join(lines)
+    text = read_multiline("Paste the ticket text")
     if not text:
         print("No ticket text entered.")
         return
@@ -103,19 +123,22 @@ def cmd_healthcheck(args):
     hc.run()
 
 
+def cmd_email(args):
+    if args.kind == "templates" or args.kind is None:
+        em.list_templates()
+    elif args.kind == "reply":
+        em.reply_flow()
+    elif args.kind == "wait":
+        em.wait_flow()
+    elif args.kind == "followup":
+        em.followup_flow()
+    elif args.kind == "info":
+        em.info_flow()
+
+
 def cmd_draft(args):
     entry = kb.get(args.solution) if args.solution else None
-    print("Describe the situation (finish with an empty line):")
-    lines = []
-    while True:
-        try:
-            line = input()
-        except EOFError:
-            break
-        if not line.strip():
-            break
-        lines.append(line)
-    context = " ".join(lines)
+    context = read_multiline("Describe the situation")
     if not ai.available():
         print()
         print("MISTRAL_API_KEY is not set; using the built-in template.")
@@ -134,6 +157,10 @@ def main():
     )
     sub = parser.add_subparsers(dest="command")
 
+    p_solve = sub.add_parser("solve", help="paste a client problem and get an automatic fix plan (Plan A/B/C, fallbacks, escalation)")
+    p_solve.add_argument("text", nargs="*", default=[])
+    p_solve.set_defaults(func=cmd_solve)
+
     p_kb = sub.add_parser("kb", help="search the solution knowledge base")
     p_kb.add_argument("action", choices=["list", "search", "show"])
     p_kb.add_argument("query", nargs="*", default=[])
@@ -146,6 +173,11 @@ def main():
 
     p_triage = sub.add_parser("triage", help="prioritize a pasted ticket and suggest solutions")
     p_triage.set_defaults(func=cmd_triage)
+
+    p_email = sub.add_parser("email", help="generate ready-to-copy client emails (reply, wait, followup, info)")
+    p_email.add_argument("kind", nargs="?", default="templates",
+                         choices=["reply", "wait", "followup", "info", "templates"])
+    p_email.set_defaults(func=cmd_email)
 
     p_run = sub.add_parser("runbook", help="show an L1/L2 workflow runbook (runbook list first)")
     p_run.add_argument("name", nargs="?", default="list")
